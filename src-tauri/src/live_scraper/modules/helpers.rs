@@ -793,10 +793,108 @@ pub fn should_apply_max_price_drop(
     }
 }
 
+/// Counts the best-priced orders that sit alone far from the rest of the market, such as a
+/// dead account still listing at 1p, or a troll buy order far above everyone else.
+/// `prices` must be sorted best first (cheapest sell or dearest buy). At most `max_count`
+/// orders are counted, each run has to be more than `max_gap` away from the next order, the
+/// rest of the market has to outnumber it, and when the average traded price is known the
+/// run has to sit more than `max_gap` past it too. Returns 0 when the guard is off.
+pub fn lone_undercuts(
+    prices: &[i64],
+    max_gap: i64,
+    max_count: i64,
+    reference: Option<f64>,
+    selling: bool,
+) -> usize {
+    if max_gap <= 0 || max_count <= 0 || prices.len() < 2 {
+        return 0;
+    }
+    let limit = (max_count as usize).min(prices.len() - 1);
+    for k in 1..=limit {
+        let edge = prices[k - 1];
+        let gap = if selling {
+            prices[k] - edge
+        } else {
+            edge - prices[k]
+        };
+        if gap <= max_gap {
+            continue;
+        }
+        // As many orders on the far side as in the run: that is the market, follow it.
+        if prices.len() - k <= k {
+            return 0;
+        }
+        // The run sits where the item actually trades: the rest of the market is overpriced.
+        if let Some(r) = reference.filter(|r| r.is_finite() && *r > 0.0) {
+            let past = if selling {
+                r - edge as f64
+            } else {
+                edge as f64 - r
+            };
+            if past <= max_gap as f64 {
+                return 0;
+            }
+        }
+        return k;
+    }
+    0
+}
+
 pub fn minimum_profit_threshold(bought_price: i64, flat_profit: i64, percentage: i64) -> i64 {
     if is_disabled(percentage) {
         flat_profit
     } else {
         flat_profit.max(bought_price.saturating_mul(percentage).saturating_add(99) / 100)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::lone_undercuts;
+
+    #[test]
+    fn lone_undercuts_ignores_a_lone_bait_listing() {
+        // One account at 5p, the market at 20-22p, the item trades around 21p.
+        assert_eq!(lone_undercuts(&[5, 20, 21, 22], 5, 3, Some(21.0), true), 1);
+        // Two baits close together, still a small run in front of a bigger market.
+        assert_eq!(
+            lone_undercuts(&[5, 8, 20, 21, 22], 5, 3, Some(21.0), true),
+            2
+        );
+    }
+
+    #[test]
+    fn lone_undercuts_follows_a_real_price_level() {
+        // Four sellers down there with three allowed: that is the market.
+        assert_eq!(lone_undercuts(&[5, 6, 7, 8, 20], 5, 3, Some(21.0), true), 0);
+        // As many orders low as high: follow them, as before.
+        assert_eq!(lone_undercuts(&[5, 6, 50, 51], 5, 3, None, true), 0);
+        // An undercut within the allowed gap is normal competition.
+        assert_eq!(lone_undercuts(&[17, 20, 21, 22], 5, 3, Some(21.0), true), 0);
+        // The cheap order sits where the item trades: the others are overpriced.
+        assert_eq!(lone_undercuts(&[20, 40, 41, 42], 5, 3, Some(21.0), true), 0);
+    }
+
+    #[test]
+    fn lone_undercuts_is_off_with_the_default_settings() {
+        assert_eq!(lone_undercuts(&[5, 20, 21, 22], -1, 3, Some(21.0), true), 0);
+        assert_eq!(lone_undercuts(&[5, 20, 21, 22], 5, -1, Some(21.0), true), 0);
+        assert_eq!(
+            lone_undercuts(&[5, 20, 21, 22], -1, -1, Some(21.0), true),
+            0
+        );
+    }
+
+    #[test]
+    fn lone_undercuts_mirrors_for_buy_orders() {
+        // A troll buy order at 60p over a 30p market (dearest first).
+        assert_eq!(
+            lone_undercuts(&[60, 30, 29, 28], 5, 3, Some(31.0), false),
+            1
+        );
+        assert_eq!(
+            lone_undercuts(&[33, 30, 29, 28], 5, 3, Some(31.0), false),
+            0
+        );
     }
 }
