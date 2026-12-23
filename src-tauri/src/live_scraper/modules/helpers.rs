@@ -765,6 +765,12 @@ pub fn should_apply_max_price_drop(
     if is_disabled(max_price_drop) && is_disabled(min_listings_below) {
         return None;
     }
+    // Only an order that exists can be held at its price. A new order has no price yet (0);
+    // holding it there posted new buy orders at 1p (after the 1p floor) in thin markets,
+    // and the same check then kept them at 1p.
+    if current_order_price <= 0 {
+        return None;
+    }
     let (is_price_invalid, price_change, listing_count) = match order_type {
         OrderType::Buy => (
             current_order_price > post_price,
@@ -850,7 +856,47 @@ pub fn minimum_profit_threshold(bought_price: i64, flat_profit: i64, percentage:
 
 #[cfg(test)]
 mod tests {
-    use super::lone_undercuts;
+    use super::*;
+
+    #[test]
+    fn max_price_drop_never_holds_a_new_order() {
+        // No order yet (price 0), two buyers: this used to return MaxPriceDrop and post at 1p.
+        assert_eq!(
+            should_apply_max_price_drop(5, 3, 0, 50, vec![50, 48], OrderType::Buy),
+            None
+        );
+        assert_eq!(
+            should_apply_max_price_drop(5, 3, 0, 50, vec![50, 52], OrderType::Sell),
+            None
+        );
+    }
+
+    #[test]
+    fn max_price_drop_still_holds_an_existing_order_against_a_lone_jump() {
+        // One buyer jumped 20p above our 20p order: keep 20p.
+        assert_eq!(
+            should_apply_max_price_drop(5, 3, 20, 40, vec![40, 21], OrderType::Buy),
+            Some("MaxPriceDrop".to_string())
+        );
+        // One seller dropped 20p under our 40p listing: keep 40p.
+        assert_eq!(
+            should_apply_max_price_drop(5, 3, 40, 20, vec![20, 39], OrderType::Sell),
+            Some("MaxPriceDrop".to_string())
+        );
+    }
+
+    #[test]
+    fn max_price_drop_follows_a_move_the_market_backs() {
+        assert_eq!(
+            should_apply_max_price_drop(5, 3, 20, 40, vec![40, 39, 38, 37, 36], OrderType::Buy),
+            None
+        );
+        // Within the allowed 5p.
+        assert_eq!(
+            should_apply_max_price_drop(5, 3, 20, 24, vec![24], OrderType::Buy),
+            None
+        );
+    }
 
     #[test]
     fn lone_undercuts_ignores_a_lone_bait_listing() {
