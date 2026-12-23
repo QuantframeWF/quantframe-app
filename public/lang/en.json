@@ -52,6 +52,10 @@
           "title": "Trade with {{player_name}} not processed",
           "message": "Trade with {{player_name}} not processed due to multiple items."
         },
+        "multiple_items_partial": {
+          "title": "Trade with {{player_name}} partly processed",
+          "message": "<blue>{{item_name}}</blue> X<blue>{{quantity}}</blue> <blue>{{trade_type}}</blue> logged. The rest needs your input in Processing Trades."
+        },
         "no_valid_items": {
           "title": "Trade with {{player_name}} not processed",
           "message": "Trade with {{player_name}} not processed due to no valid items."
