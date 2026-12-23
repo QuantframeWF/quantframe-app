@@ -763,7 +763,8 @@
         "cooldown": "Riven Cooldown: <blue>{{seconds}}</blue> seconds remaining",
         "checking": "Checking Riven: <blue>{{name}}</blue> <blue>{{mod_name}}</blue> <blue>{{current}}</blue>/<blue>{{total}}</blue>",
         "rate_limited": "Rate Limited: Waiting for <blue>{{seconds}}</blue> seconds before continuing"
-      }
+      },
+      "recovering": "{{what}} check hit <blue>{{error}}</blue>: retrying in <blue>{{seconds}}</blue> seconds (attempt <blue>{{attempt}}</blue> of <blue>{{max}}</blue>)"
     },
     "searchfield": {
       "label": "Search",
