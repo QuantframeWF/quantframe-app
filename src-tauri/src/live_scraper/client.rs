@@ -1,7 +1,7 @@
 use crate::{
     emit_error,
     enums::*,
-    live_scraper::modules::*,
+    live_scraper::{enums::Recovery, modules::*},
     notify_gui, play_sound, send_event, track_event,
     types::UIEvent,
     utils::{modules::states, OrderListExt},
@@ -15,6 +15,29 @@ use std::{
     time::{Duration, Instant},
 };
 use utils::{get_location, info, warning, LogLevel, LoggerOptions};
+use crate::live_scraper::types::{backoff::MAX_FAILURES, Backoff};
+
+// ---------------------------------------------------------------- error recovery
+// A warframe.market hiccup (a 500, a dropped connection) used to stop the whole scraper.
+// Errors that can't fix themselves (login, bad data) still stop it; server and connection
+// errors now back off 5 s, 10 s, 20 s ... up to 5 min and stop after MAX_FAILURES in a row.
+// Errors that were only warnings (an order already gone, a full order list) still are.
+
+pub fn error_kind(err_type: &str) -> ErrorKind {
+    match err_type {
+        "ParsingError" | "InvalidType" | "Unauthorized" | "InvalidCredentials" | "Forbidden" => {
+            ErrorKind::Fatal
+        }
+        "InternalServerError"
+        | "BadRequest"
+        | "Unknown"
+        | ""
+        | "RequestError"
+        | "EndOfFile"
+        | "TooManyRequests" => ErrorKind::Transient,
+        _ => ErrorKind::Ignore,
+    }
+}
 
 #[derive(Debug)]
 pub struct LiveScraperState {
@@ -90,6 +113,8 @@ impl LiveScraperState {
                     .unwrap_or(Instant::now());
 
                 let mut riven_message_active = false;
+                let mut item_backoff = Backoff::default();
+                let mut riven_backoff = Backoff::default();
                 while is_running.load(Ordering::SeqCst)
                     && generation.load(Ordering::SeqCst) == my_generation
                 {
@@ -102,10 +127,12 @@ impl LiveScraperState {
                     ) {
                         // Check Time
                         let time_elapsed = last_riven_update.elapsed();
-                        if time_elapsed > Duration::from_secs(riven_interval) {
+                        if time_elapsed > Duration::from_secs(riven_interval)
+                            && riven_backoff.ready()
+                        {
                             last_riven_update = Instant::now();
                             match this.riven().check().await {
-                                Ok(_) => {}
+                                Ok(_) => riven_backoff.ok(),
                                 Err(e) => {
                                     let err_type = e
                                         .properties
@@ -113,8 +140,35 @@ impl LiveScraperState {
                                     e.clone()
                                         .with_location(get_location!())
                                         .log("live_scraper_riven.log");
-                                    match e.log_level {
+                                    let decision = match e.log_level {
                                         LogLevel::Critical | LogLevel::Error => {
+                                            match error_kind(&err_type) {
+                                                ErrorKind::Fatal => Recovery::Stop,
+                                                _ => riven_backoff.fail(),
+                                            }
+                                        }
+                                        _ => Recovery::Retry(0),
+                                    };
+                                    if let Recovery::Retry(secs @ 1..) = decision {
+                                        warning(
+                                            "LiveScraper:Recover",
+                                            format!(
+                                                "Riven check failed ({}), retry {} of {} in {}s",
+                                                err_type,
+                                                riven_backoff.failures,
+                                                MAX_FAILURES,
+                                                secs
+                                            ),
+                                            &LoggerOptions::default(),
+                                        );
+                                        send_event!(
+                                            UIEvent::SendLiveScraperMessage,
+                                            json!({"i18nKey": "recovering", "values": json!({"what": "Riven", "error": err_type, "seconds": secs, "attempt": riven_backoff.failures, "max": MAX_FAILURES})})
+                                        );
+                                        riven_message_active = true;
+                                    }
+                                    match decision {
+                                        Recovery::Stop => {
                                             // Stop the live scraper
                                             info(
                                                 "LiveScraper:Stop",
@@ -138,14 +192,14 @@ impl LiveScraperState {
                                             play_sound!("windows_xp_error.mp3", 1.0);
                                             emit_error!(e);
                                         }
-                                        _ => {}
+                                        Recovery::Retry(_) => {}
                                     }
                                 }
                             }
-                        } else {
+                        } else if riven_backoff.ready() {
                             send_event!(
                                 UIEvent::SendLiveScraperMessage,
-                                json!({"i18nKey": "riven.cooldown", "values": json!({"seconds": (riven_interval - time_elapsed.as_secs())})})
+                                json!({"i18nKey": "riven.cooldown", "values": json!({"seconds": riven_interval.saturating_sub(time_elapsed.as_secs())})})
                             );
                             riven_message_active = true;
                         }
@@ -162,54 +216,72 @@ impl LiveScraperState {
                         app.settings.live_scraper.general.stock_mode,
                         StockMode::Item | StockMode::All
                     ) {
-                        match this.item().check().await {
-                            Ok(_) => {}
-                            Err(mut e) => {
-                                let err_type =
-                                    e.properties.get_property_value("type", String::new());
+                        if item_backoff.ready() {
+                            match this.item().check().await {
+                                Ok(_) => item_backoff.ok(),
+                                Err(mut e) => {
+                                    let err_type =
+                                        e.properties.get_property_value("type", String::new());
 
-                                e.log_level = match err_type.as_str() {
-                                    "ParsingError"
-                                    | "BadRequest"
-                                    | "Unknown"
-                                    | "InternalServerError"
-                                    | "InvalidType" => LogLevel::Critical,
-                                    _ => LogLevel::Warning,
-                                };
+                                    let decision = match error_kind(&err_type) {
+                                        ErrorKind::Fatal => Recovery::Stop,
+                                        ErrorKind::Transient => item_backoff.fail(),
+                                        ErrorKind::Ignore => Recovery::Retry(0),
+                                    };
+                                    e.log_level = match decision {
+                                        Recovery::Stop => LogLevel::Critical,
+                                        Recovery::Retry(_) => LogLevel::Warning,
+                                    };
 
-                                e.clone()
-                                    .with_location(get_location!())
-                                    .log("live_scraper_item.log");
+                                    e.clone()
+                                        .with_location(get_location!())
+                                        .log("live_scraper_item.log");
 
-                                if matches!(e.log_level, LogLevel::Critical | LogLevel::Error) {
-                                    notify_gui!(
-                                        "app_error",
-                                        e.log_level.to_color(),
-                                        "error",
-                                        json!(e),
-                                        json!({ "autoClose": false })
-                                    );
-                                    info(
-                                        "LiveScraper:Stop",
-                                        format!(
-                                            "Live Scraper stopped due to error. Elapsed: {}",
-                                            this.elapsed()
-                                        ),
-                                        &LoggerOptions::default(),
-                                    );
-                                    track_event!(
-                                        EventType::LiveScraperError,
-                                        [
-                                            ("success", "false".to_string()),
-                                            ("error_type", err_type),
-                                            ("type", "item".to_string()),
-                                            ("log_level", format!("{:?}", e.log_level)),
-                                            ("elapsed_seconds", this.elapsed().to_string()),
-                                        ]
-                                    );
-                                    is_running.store(false, Ordering::SeqCst);
-                                    play_sound!("windows_xp_error.mp3", 1.0);
-                                    emit_error!(e);
+                                    if let Recovery::Retry(secs @ 1..) = decision {
+                                        warning(
+                                            "LiveScraper:Recover",
+                                            format!(
+                                                "Item check failed ({}), retry {} of {} in {}s",
+                                                err_type, item_backoff.failures, MAX_FAILURES, secs
+                                            ),
+                                            &LoggerOptions::default(),
+                                        );
+                                        send_event!(
+                                            UIEvent::SendLiveScraperMessage,
+                                            json!({"i18nKey": "recovering", "values": json!({"what": "Item", "error": err_type, "seconds": secs, "attempt": item_backoff.failures, "max": MAX_FAILURES})})
+                                        );
+                                    }
+
+                                    if matches!(e.log_level, LogLevel::Critical | LogLevel::Error) {
+                                        notify_gui!(
+                                            "app_error",
+                                            e.log_level.to_color(),
+                                            "error",
+                                            json!(e),
+                                            json!({ "autoClose": false })
+                                        );
+                                        info(
+                                            "LiveScraper:Stop",
+                                            format!(
+                                                "Live Scraper stopped due to error. Elapsed: {}",
+                                                this.elapsed()
+                                            ),
+                                            &LoggerOptions::default(),
+                                        );
+                                        track_event!(
+                                            EventType::LiveScraperError,
+                                            [
+                                                ("success", "false".to_string()),
+                                                ("error_type", err_type),
+                                                ("type", "item".to_string()),
+                                                ("log_level", format!("{:?}", e.log_level)),
+                                                ("elapsed_seconds", this.elapsed().to_string()),
+                                            ]
+                                        );
+                                        is_running.store(false, Ordering::SeqCst);
+                                        play_sound!("windows_xp_error.mp3", 1.0);
+                                        emit_error!(e);
+                                    }
                                 }
                             }
                         }

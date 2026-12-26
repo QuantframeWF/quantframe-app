@@ -34,7 +34,7 @@ mod macros;
 mod utils;
 mod wf_inventory;
 
-mod enums;
+pub mod enums;
 mod helper;
 pub mod live_scraper;
 mod log_parser;
