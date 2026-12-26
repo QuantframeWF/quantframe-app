@@ -765,6 +765,12 @@ pub fn should_apply_max_price_drop(
     if is_disabled(max_price_drop) && is_disabled(min_listings_below) {
         return None;
     }
+    // Only an order that exists can be held at its price. A new order has no price yet (0);
+    // holding it there posted new buy orders at 1p (after the 1p floor) in thin markets,
+    // and the same check then kept them at 1p.
+    if current_order_price <= 0 {
+        return None;
+    }
     let (is_price_invalid, price_change, listing_count) = match order_type {
         OrderType::Buy => (
             current_order_price > post_price,
@@ -791,6 +797,53 @@ pub fn should_apply_max_price_drop(
     } else {
         None
     }
+}
+
+/// Counts the best-priced orders that sit alone far from the rest of the market, such as a
+/// dead account still listing at 1p, or a troll buy order far above everyone else.
+/// `prices` must be sorted best first (cheapest sell or dearest buy). At most `max_count`
+/// orders are counted, each run has to be more than `max_gap` away from the next order, the
+/// rest of the market has to outnumber it, and when the average traded price is known the
+/// run has to sit more than `max_gap` past it too. Returns 0 when the guard is off.
+pub fn lone_undercuts(
+    prices: &[i64],
+    max_gap: i64,
+    max_count: i64,
+    reference: Option<f64>,
+    selling: bool,
+) -> usize {
+    if max_gap <= 0 || max_count <= 0 || prices.len() < 2 {
+        return 0;
+    }
+    let limit = (max_count as usize).min(prices.len() - 1);
+    for k in 1..=limit {
+        let edge = prices[k - 1];
+        let gap = if selling {
+            prices[k] - edge
+        } else {
+            edge - prices[k]
+        };
+        if gap <= max_gap {
+            continue;
+        }
+        // As many orders on the far side as in the run: that is the market, follow it.
+        if prices.len() - k <= k {
+            return 0;
+        }
+        // The run sits where the item actually trades: the rest of the market is overpriced.
+        if let Some(r) = reference.filter(|r| r.is_finite() && *r > 0.0) {
+            let past = if selling {
+                r - edge as f64
+            } else {
+                edge as f64 - r
+            };
+            if past <= max_gap as f64 {
+                return 0;
+            }
+        }
+        return k;
+    }
+    0
 }
 
 pub fn minimum_profit_threshold(bought_price: i64, flat_profit: i64, percentage: i64) -> i64 {

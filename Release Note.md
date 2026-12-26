@@ -13,6 +13,9 @@
 - 🛠️ Fixed the Live Scraper getting stuck on "Riven cooldown" when Stock Mode is set to Item (#133). The cooldown message is now retracted when rivens are excluded, counts down in the UI instead of freezing, and is cleared on stop. A stale scraper loop from a rapid stop→start no longer survives alongside the new one.
 - 🛠️ Fixed the Live Scraper stopping the whole scraper on Warframe Market server errors and dropped connections (#147). Those errors now back off 5 s, 10 s, 20 s … up to 5 min and retry; the scraper only stops after `MAX_FAILURES` consecutive failures or on errors that can't fix themselves (login, bad data). Errors that were only warnings are still logged and ignored.
 - 🛠️ Live Scraper: removed the redundant `apply_trade_info` call in the WFM error handler (now handled by `my_orders` refetch) and made the "Refreshed cached orders" log message include the actual error type. Updated `wf-market` dependency.
+- 🛠️ Fixed the Live Scraper ignoring the WTS max price drop setting when selling (#148). Sell orders now use the same pricing rules as buy orders.
+- 🛠️ Fixed new buy orders from being posted and held at 1p when no order exists yet or the market moved beyond the allowed max price drop (#148).
+- 🛠️ Fixed lone undercuts from dead or troll accounts driving the Live Scraper pricing (#148). A single bait listing below the real price level is now ignored; only price moves backed by several orders are followed.
 
 ## Refactors
 
@@ -24,6 +27,7 @@
 ## Dev Notes
 
 - PR: [#147 — fix(live_scraper): retry server and connection errors instead of stopping](https://github.com/QuantframeWF/quantframe-app/pull/147) — author [@hdhdn](https://github.com/hdhdn).
+- PR: [#148 — fix(live_scraper): pricing fixes (WTS price drop, lone undercuts, 1p buy orders)](https://github.com/QuantframeWF/quantframe-app/pull/148) — author [@hdhdn](https://github.com/hdhdn).
 - Updated Mantine to `9.7.1` and `postcss-preset-mantine` to `1.18.0`.
 
 ## Icons
