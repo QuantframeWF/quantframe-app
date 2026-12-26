@@ -1,7 +1,7 @@
 use crate::{
     emit_error,
     enums::*,
-    live_scraper::modules::*,
+    live_scraper::{enums::Recovery, modules::*},
     notify_gui, play_sound, send_event, track_event,
     types::UIEvent,
     utils::{modules::states, OrderListExt},
@@ -15,6 +15,7 @@ use std::{
     time::{Duration, Instant},
 };
 use utils::{get_location, info, warning, LogLevel, LoggerOptions};
+use crate::live_scraper::types::{backoff::MAX_FAILURES, Backoff};
 
 // ---------------------------------------------------------------- error recovery
 // A warframe.market hiccup (a 500, a dropped connection) used to stop the whole scraper.
@@ -22,19 +23,7 @@ use utils::{get_location, info, warning, LogLevel, LoggerOptions};
 // errors now back off 5 s, 10 s, 20 s ... up to 5 min and stop after MAX_FAILURES in a row.
 // Errors that were only warnings (an order already gone, a full order list) still are.
 
-const MAX_FAILURES: u32 = 8;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ErrorKind {
-    /// Won't fix itself: stop the scraper.
-    Fatal,
-    /// Server or connection trouble: wait and retry.
-    Transient,
-    /// Routine: log it and carry on.
-    Ignore,
-}
-
-fn error_kind(err_type: &str) -> ErrorKind {
+pub fn error_kind(err_type: &str) -> ErrorKind {
     match err_type {
         "ParsingError" | "InvalidType" | "Unauthorized" | "InvalidCredentials" | "Forbidden" => {
             ErrorKind::Fatal
@@ -47,38 +36,6 @@ fn error_kind(err_type: &str) -> ErrorKind {
         | "EndOfFile"
         | "TooManyRequests" => ErrorKind::Transient,
         _ => ErrorKind::Ignore,
-    }
-}
-
-#[derive(Debug, PartialEq, Eq)]
-enum Recovery {
-    Stop,
-    Retry(u64),
-}
-
-#[derive(Debug, Default)]
-struct Backoff {
-    failures: u32,
-    retry_at: Option<Instant>,
-}
-
-impl Backoff {
-    fn ready(&self) -> bool {
-        self.retry_at.map_or(true, |t| Instant::now() >= t)
-    }
-    fn ok(&mut self) {
-        self.failures = 0;
-        self.retry_at = None;
-    }
-    /// A transient failure: wait longer each time and give up after MAX_FAILURES in a row.
-    fn fail(&mut self) -> Recovery {
-        self.failures += 1;
-        if self.failures >= MAX_FAILURES {
-            return Recovery::Stop;
-        }
-        let secs = (5u64 << (self.failures - 1)).min(300);
-        self.retry_at = Some(Instant::now() + Duration::from_secs(secs));
-        Recovery::Retry(secs)
     }
 }
 
@@ -387,37 +344,5 @@ impl LiveScraperState {
             .get()
             .expect("Riven module not initialized")
             .clone()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn errors_are_sorted_into_stop_retry_and_ignore() {
-        assert_eq!(error_kind("InternalServerError"), ErrorKind::Transient);
-        assert_eq!(error_kind("RequestError"), ErrorKind::Transient);
-        assert_eq!(error_kind(""), ErrorKind::Transient);
-        assert_eq!(error_kind("Forbidden"), ErrorKind::Fatal);
-        assert_eq!(error_kind("ParsingError"), ErrorKind::Fatal);
-        assert_eq!(error_kind("NotFound"), ErrorKind::Ignore);
-        assert_eq!(error_kind("OrderLimitExceeded"), ErrorKind::Ignore);
-    }
-
-    #[test]
-    fn backoff_doubles_to_five_minutes_then_stops() {
-        let mut b = Backoff::default();
-        assert!(b.ready());
-        let waits: Vec<Recovery> = (0..MAX_FAILURES).map(|_| b.fail()).collect();
-        assert_eq!(
-            &waits[..7],
-            &[5, 10, 20, 40, 80, 160, 300].map(Recovery::Retry)
-        );
-        assert_eq!(waits[7], Recovery::Stop);
-        assert!(!b.ready(), "still waiting out the last retry");
-        b.ok();
-        assert!(b.ready());
-        assert_eq!(b.fail(), Recovery::Retry(5), "a success resets the count");
     }
 }

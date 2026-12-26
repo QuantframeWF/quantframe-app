@@ -9,3 +9,6 @@ pub use log_section::*;
 
 pub mod trade_item_type;
 pub use trade_item_type::*;
+
+pub mod error_kind;
+pub use error_kind::*;
