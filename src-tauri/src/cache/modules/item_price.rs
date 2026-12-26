@@ -11,8 +11,8 @@ use crate::{
     utils::ErrorFromExt,
 };
 use qf_api::Client as QFClient;
-use utils::SubType;
 use utils::{find_by, get_location, info, read_json_file_optional, Error, LoggerOptions};
+use utils::{warning, SubType};
 
 #[derive(Debug)]
 pub struct ItemPriceModule {
@@ -77,15 +77,23 @@ impl ItemPriceModule {
         match read_json_file_optional::<Vec<ItemPriceInfo>>(&self.path) {
             Ok(items) => {
                 let mut items_lock = self.items.lock().unwrap();
+                if items.len() <= 0 {
+                    warning(
+                        "Cache:ItemPrice:Load",
+                        "Item price cache is empty.",
+                        &LoggerOptions::default(),
+                    );
+                } else {
+                    info(
+                        "Cache:ItemPrice:Load",
+                        format!(
+                            "Item price cache loaded successfully with {} items.",
+                            items_lock.len()
+                        ),
+                        &LoggerOptions::default(),
+                    );
+                }
                 *items_lock = items;
-                info(
-                    "Cache:ItemPrice:Load",
-                    format!(
-                        "Item price cache loaded successfully with {} items.",
-                        items_lock.len()
-                    ),
-                    &LoggerOptions::default(),
-                );
             }
             Err(e) => return Err(e.with_location(get_location!())),
         }
