@@ -270,7 +270,11 @@ impl OnTradeEvent {
                 return;
             };
             logger.add_log(format!("Primary item: {}", item));
-            if needs_multi_processing(&items, &item) {
+            if operations.has("AutoTrade") && items.len() > 1 {
+                // Log every item, each with its share of the platinum.
+                auto_log_items(&trade, trade_type, order_type, &mut operations, &logger).await;
+                events.insert("multi_item_auto", "true".to_string());
+            } else if needs_multi_processing(&items, &item) {
                 handle_multi_items(&trade, trade_type, order_type, &mut operations, &logger).await;
                 events.insert("multi_item_processing", "true".to_string());
             } else {
@@ -386,6 +390,27 @@ async fn process_mutable_items(
     trade_type: TradeClassification,
     order_type: OrderType,
 ) -> Result<OperationSet, Error> {
+    let items = match trade_type {
+        TradeClassification::Purchase => trade.offered_items.clone(),
+        TradeClassification::Sale => trade.received_items.clone(),
+        _ => return Ok(OperationSet::new()),
+    };
+    show_processing_window(
+        trade,
+        items.into_iter().map(|item| (item, None)).collect(),
+        order_type,
+    )
+    .await
+}
+
+/// Opens the Processing Trades window for `items`. Each item comes with its share of the
+/// trade's platinum, or None to pre-fill your own order price. When shares are given, the
+/// rest of the trade was already logged, so the window's trade price is their total.
+async fn show_processing_window(
+    trade: &PlayerTrade,
+    items: Vec<(TradeItem, Option<i64>)>,
+    order_type: OrderType,
+) -> Result<OperationSet, Error> {
     let mut operations = OperationSet::new();
     // log("Processing mutable trade items".to_string(), None);
     let (is_open, window) = get_or_create_window(
@@ -398,12 +423,10 @@ async fn process_mutable_items(
 
     let app = states::app_state()?.clone();
 
-    let mut items = match trade_type {
-        TradeClassification::Purchase => trade.offered_items.clone(),
-        TradeClassification::Sale => trade.received_items.clone(),
-        _ => return Ok(operations),
-    };
-    for item in &mut items {
+    let partial = items.iter().any(|(_, share)| share.is_some());
+    let shares_total: i64 = items.iter().filter_map(|(_, share)| *share).sum();
+    let mut items = items;
+    for (item, share) in &mut items {
         if !item.is_valid() {
             continue;
         }
@@ -419,17 +442,21 @@ async fn process_mutable_items(
         item.properties
             .set_property_value("wfm_url", json!(info.wfm_url));
 
-        let price = app
-            .wfm_client
-            .order()
-            .cache_orders()
-            .find_order(
-                &info.wfm_id,
-                &SubTypeExt::from_entity(item.sub_type.clone()),
-                order_type,
-            )
-            .map(|order| order.platinum)
-            .unwrap_or(0);
+        let price = match *share {
+            // The window's price is per copy.
+            Some(share) => (share as f64 / item.quantity.max(1) as f64).round() as i64,
+            None => app
+                .wfm_client
+                .order()
+                .cache_orders()
+                .find_order(
+                    &info.wfm_id,
+                    &SubTypeExt::from_entity(item.sub_type.clone()),
+                    order_type,
+                )
+                .map(|order| i64::from(order.platinum))
+                .unwrap_or(0),
+        };
         item.properties.set_property_value("price", json!(price));
         let is_wish_list_item = order_type == OrderType::Buy
             && is_wish_list_item(info.wfm_url, &item.sub_type)
@@ -445,8 +472,15 @@ async fn process_mutable_items(
         obj.remove("receivedItems");
         obj.remove("logs");
     }
+    if partial {
+        payload["platinum"] = json!(shares_total);
+    }
     // Remove invalid item from the list
-    items.retain(|i| i.is_valid());
+    let items: Vec<TradeItem> = items
+        .into_iter()
+        .map(|(item, _)| item)
+        .filter(|item| item.is_valid())
+        .collect();
     payload["items"] = json!(items);
 
     let window_clone = window.clone();
@@ -461,6 +495,118 @@ async fn process_mutable_items(
     }
     operations.add(format!("Items:{}", items.len()));
     Ok(operations)
+}
+
+//----------------------------
+//         MULTI ITEM AUTO LOGGING
+//----------------------------
+
+/// Logs every item of a multi-item trade when AutoTrade is on, instead of sending the whole
+/// trade to the Processing Trades window. The platinum is split across the items by your
+/// own order price for each (else its median price), so the shares add up to exactly what
+/// changed hands. Items that need a sub type, or that fail to log, still go to the window
+/// with their share.
+async fn auto_log_items(
+    trade: &PlayerTrade,
+    trade_type: TradeClassification,
+    order_type: OrderType,
+    operations: &mut OperationSet,
+    logger: &ZipLogger,
+) {
+    let items = trade.get_valid_items(
+        &trade_type,
+        vec![TradeItemType::Platinum, TradeItemType::Credits],
+    );
+    if items.is_empty() {
+        handle_multi_items(trade, trade_type, order_type, operations, logger).await;
+        return;
+    }
+    let weights: Vec<f64> = items
+        .iter()
+        .map(|item| unit_value(item, order_type) * item.quantity.max(1) as f64)
+        .collect();
+    let shares = split_platinum(trade.platinum, &weights);
+
+    let mut logged: Vec<String> = vec![];
+    let mut total_quantity = 0;
+    let mut item_operations = OperationSet::new();
+    let mut manual: Vec<(TradeItem, Option<i64>)> = vec![];
+    for (item, share) in items.into_iter().zip(shares) {
+        if item.properties.get_property_value("requireSubType", false) {
+            logger.add_log(format!("Needs input: {} | Share: {}p", item, share));
+            manual.push((item, Some(share)));
+            continue;
+        }
+        logger.add_log(format!("Logging: {} | Share: {}p", item, share));
+        match process_trade_item(item.clone(), share, &trade.player_name, order_type).await {
+            Ok(op) => {
+                total_quantity += item.quantity;
+                logged.push(item.item_name());
+                item_operations.merge(&op);
+            }
+            Err(e) => {
+                logger.add_log(format!("Could not log {} | Error: {}", item, e));
+                manual.push((item, Some(share)));
+            }
+        }
+    }
+
+    if logged.is_empty() {
+        // Nothing could be logged: the whole trade goes to the window, as before.
+        operations.add("MultipleItems");
+    } else {
+        operations.add("MultipleItemsLogged");
+        let name = match logged.len() {
+            1 => logged[0].clone(),
+            n => format!("{} + {} more", logged[0], n - 1),
+        };
+        // Added before the items' own Name/Quantity, which process_operations would read first.
+        operations.add(format!("Name: {}", name));
+        operations.add(format!("Quantity: {}", total_quantity));
+    }
+    operations.merge(&item_operations);
+
+    if !manual.is_empty() {
+        operations.add("NeedsInput");
+        if let Err(e) = show_processing_window(trade, manual, order_type).await {
+            logger.add_log(format!(
+                "Could not open the Processing Trades window | Error: {}",
+                e
+            ));
+        }
+    }
+}
+
+/// What one copy is worth when splitting a trade's platinum: your own order price for it,
+/// else its median price, else 0 (split_platinum then values it at the others' average).
+fn unit_value(item: &TradeItem, order_type: OrderType) -> f64 {
+    let Ok(info) = item.get_trade_item_info() else {
+        return 0.0;
+    };
+    if let Ok(app) = states::app_state() {
+        let sub_type = SubTypeExt::from_entity(item.sub_type.clone());
+        if let Some(order) =
+            app.wfm_client
+                .order()
+                .cache_orders()
+                .find_order(&info.wfm_id, &sub_type, order_type)
+        {
+            if order.platinum > 0 {
+                return order.platinum as f64;
+            }
+        }
+    }
+    let Ok(cache) = states::cache_client() else {
+        return 0.0;
+    };
+    match cache
+        .item_price()
+        .find_by(&info.wfm_url, item.sub_type.clone())
+    {
+        Ok(Some(price)) if price.median > 0.0 => price.median,
+        Ok(Some(price)) => price.avg_price.max(0.0),
+        _ => 0.0,
+    }
 }
 
 //----------------------------
@@ -486,7 +632,14 @@ fn process_operations(trade: &PlayerTrade, operations: OperationSet) {
         .unwrap_or(0);
 
     let (refresh_db, notify_type, notify_color) = if operations.has("AutoTrade") {
-        if operations.has("MultipleItems") {
+        if operations.has("MultipleItemsLogged") {
+            // The lists are refreshed below: one trade can touch several of them.
+            if operations.has("NeedsInput") {
+                (None, "multiple_items_partial", "yellow")
+            } else {
+                (None, "success", "green.7")
+            }
+        } else if operations.has("MultipleItems") {
             (None, "multiple_items", "yellow")
         } else if operations.contains("StockRiven_") && !operations.has("StockRiven_NotFound") {
             (Some(UIEvent::RefreshStockRivens), "success", "green.7")
@@ -508,6 +661,30 @@ fn process_operations(trade: &PlayerTrade, operations: OperationSet) {
 
     if let Some(event) = refresh_db {
         send_event!(event, json!({"source": "OnTradeEvent"}));
+    }
+    if operations.has("MultipleItemsLogged") {
+        let mut touched = vec![];
+        if operations
+            .operations
+            .iter()
+            .any(|op| op.starts_with("StockRiven_") && op != "StockRiven_NotFound")
+        {
+            touched.push(UIEvent::RefreshStockRivens);
+        }
+        if operations.any(&["WishListItemBought_Deleted", "WishListItemBought_Updated"]) {
+            touched.push(UIEvent::RefreshWishListItems);
+        }
+        if operations.any(&[
+            "ItemSell_Deleted",
+            "ItemSell_Updated",
+            "ItemBuy_Created",
+            "ItemBuy_Updated",
+        ]) {
+            touched.push(UIEvent::RefreshStockItems);
+        }
+        for event in touched {
+            send_event!(event, json!({"source": "OnTradeEvent"}));
+        }
     }
     if !notify_type.is_empty() {
         notify_gui!(
