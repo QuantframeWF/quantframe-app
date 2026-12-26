@@ -1483,14 +1483,14 @@
                     "label": "Max Price Increase",
                     "placeholder": "Max Price Increase",
                     "error": "Invalid max price increase",
-                    "tooltip": "Maximum platinum increase to follow on buy orders. Limits how much your buy price can go up in one cycle. -1 to disable. Overridden by Min Listings Below.",
+                    "tooltip": "Maximum platinum increase to follow on buy orders. Limits how much your buy price can go up in one cycle. -1 to disable. Overridden by Min Listings Below. Also used for new orders: up to Min Buyers Above buy orders that outbid everyone else by more than this are ignored when pricing.",
                     "link": "https://quantframe.app/features/live-trading/settings/item/wtb#max-price-increase"
                   },
                   "min_listings_below": {
                     "label": "Min Buyers Above",
                     "placeholder": "Min Buyers Above",
                     "error": "Invalid min buyers above",
-                    "tooltip": "Minimum number of buy orders above your current price to override the Max Price Increase limit. -1 to disable.",
+                    "tooltip": "Minimum number of buy orders above your current price to override the Max Price Increase limit. -1 to disable. Also the most outlier buy orders that can be ignored when pricing.",
                     "link": "https://quantframe.app/features/live-trading/settings/item/wtb#min-buyers-above"
                   }
                 }
@@ -1523,14 +1523,14 @@
                     "label": "Max Price Drop",
                     "placeholder": "Max Price Drop",
                     "error": "Invalid max price drop",
-                    "tooltip": "Maximum platinum drop to follow automatically. -1 to disable. When disabled, price will always follow the lowest listing unless overridden by Min Listings Below.",
+                    "tooltip": "Maximum platinum drop to follow automatically. -1 to disable. When disabled, price will always follow the lowest listing unless overridden by Min Listings Below. Also used for new orders: up to Min Listings Below sellers who undercut everyone else by more than this are ignored when pricing.",
                     "link": "https://quantframe.app/features/live-trading/settings/item/wts#max-price-drop"
                   },
                   "min_listings_below": {
                     "label": "Min Listings Below",
                     "placeholder": "Min Listings Below",
                     "error": "Invalid min listings below",
-                    "tooltip": "Minimum number of listings below your price to override the max price drop limit. -1 to disable. Example: 3 means follow down only when 4+ sellers are below you.",
+                    "tooltip": "Minimum number of listings below your price to override the max price drop limit. -1 to disable. Example: 3 means follow down only when 4+ sellers are below you. Also the most outlier sellers that can be ignored when pricing.",
                     "link": "https://quantframe.app/features/live-trading/settings/item/wts#min-listings-below"
                   }
                 }

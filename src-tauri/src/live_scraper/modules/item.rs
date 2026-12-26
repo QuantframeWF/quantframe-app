@@ -215,6 +215,62 @@ impl ItemModule {
             orders.filter_user_status(StatusType::InGame, false);
             orders.sort_by_platinum();
 
+            // Leave lone undercuts (dead or troll accounts) out of the market price, so new
+            // orders don't start at a bait price either. Uses the Max Price Drop and
+            // Min Listings Below settings, so it stays off until those are set.
+            {
+                let guard = &states::get_settings()?.live_scraper.items;
+                let reference = item_price.moving_avg;
+                let label = match item_entry.sub_type.as_ref().and_then(|t| t.rank) {
+                    Some(rank) => format!("{} R{}", item_info.name, rank),
+                    None => item_info.name.clone(),
+                };
+                let sells = orders.get_price_list(OrderType::Sell, None);
+                let k = lone_undercuts(
+                    &sells,
+                    guard.wts.max_price_drop,
+                    guard.wts.min_listings_below,
+                    reference,
+                    true,
+                );
+                if k > 0 {
+                    info(
+                        &comp("ProcessItem"),
+                        &format!(
+                            "{}: ignoring {} lone sell order(s) at {:?}p, the rest start at {}p",
+                            label,
+                            k,
+                            &sells[..k],
+                            sells[k]
+                        ),
+                        &LoggerOptions::default().set_file(LOG_FILE),
+                    );
+                    orders.sell_orders.drain(..k);
+                }
+                let buys = orders.get_price_list(OrderType::Buy, None);
+                let k = lone_undercuts(
+                    &buys,
+                    guard.wtb.max_price_drop,
+                    guard.wtb.min_listings_below,
+                    reference,
+                    false,
+                );
+                if k > 0 {
+                    info(
+                        &comp("ProcessItem"),
+                        &format!(
+                            "{}: ignoring {} lone buy order(s) at {:?}p, the rest start at {}p",
+                            label,
+                            k,
+                            &buys[..k],
+                            buys[k]
+                        ),
+                        &LoggerOptions::default().set_file(LOG_FILE),
+                    );
+                    orders.buy_orders.drain(..k);
+                }
+            }
+
             // Add Market Info to ItemEntry
             item_entry.apply_market_info(&orders);
 
@@ -741,9 +797,10 @@ impl ItemModule {
         }
 
         // Prevent prices from dropping too fast relative to existing order
+        // (selling reads the WTS limits; this used to read the WTB ones)
         if let Some(reason) = should_apply_max_price_drop(
-            settings.wtb.max_price_drop,
-            settings.wtb.min_listings_below,
+            settings.wts.max_price_drop,
+            settings.wts.min_listings_below,
             current_order_price,
             post_price,
             live_orders.get_price_list(OrderType::Sell, None),
