@@ -220,6 +220,13 @@ impl OnTradeEvent {
 
             if status.is_found() {
                 self.add_item(item, &status);
+            } else if !line.is_empty() {
+                // Unmatched lines previously vanished silently. Log them so trade zips
+                // show why an item was skipped (icon prefixes, rank parsing, cache misses).
+                self.logger.add_log(format!(
+                    "Item not matched: '{}' | Line status: {:?} | Item: {}",
+                    line, status, item
+                ));
             }
 
             i += advance(status);
