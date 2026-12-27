@@ -260,6 +260,13 @@ impl FileWatcher {
         let cache = self.cache.lock().unwrap();
         cache.clone()
     }
+    /// Reads the current file from the beginning and returns the first line containing `needle`.
+    pub fn find_line(&self, needle: &str) -> Option<String> {
+        let path = self.path.lock().unwrap().clone();
+        let file = File::open(path).ok()?;
+        let lines = self.read_lines_lossy(BufReader::new(file)).ok()?;
+        lines.into_iter().find(|line| line.contains(needle))
+    }
     /// Read lines from a BufReader, handling invalid UTF-8 gracefully
     fn read_lines_lossy(&self, mut reader: BufReader<File>) -> Result<Vec<String>, Error> {
         use std::io::Read;

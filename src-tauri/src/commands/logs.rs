@@ -4,13 +4,8 @@ use serde_json::{json, Value};
 use utils::{Error, Properties, ZipOptions};
 
 use crate::{
-    app::AppState,
-    helper,
-    live_scraper::LiveScraperState,
-    log_parser::LogParserState,
-    track_event,
-    utils::modules::states::get_app_error,
-    APP, SENSITIVE_FIELDS,
+    app::AppState, helper, live_scraper::LiveScraperState, log_parser::LogParserState, track_event,
+    utils::modules::states::get_app_error, APP, SENSITIVE_FIELDS,
 };
 
 use qf_api::enums::app_events::ApplicationEvent as EventType;
@@ -48,7 +43,7 @@ pub async fn log_export(
         helper::get_desktop_path().join(format!("{} v{} {} Logs.zip", info.name, version, date));
 
     let mut zip = ZipOptions::new();
-    zip.exclude_patterns(&["EBWebView/"]);
+    zip.exclude_patterns(&["EBWebView/", "fake_orders/"]);
     zip.mask_properties(SENSITIVE_FIELDS);
     zip.create_file(
         "AppError.json",
@@ -76,6 +71,7 @@ pub async fn log_export(
         json!({
         "isDevelopment": app.is_development,
         "isPreRelease": app.is_pre_release,
+        "gameLanguage": app.game_language,
         })
         .to_string()
         .as_bytes(),

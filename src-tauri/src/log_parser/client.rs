@@ -33,6 +33,8 @@ impl LogParserState {
         )));
         this.watcher
             .add_handler(Box::new(OnConversationEvent::new()));
+        this.watcher
+            .add_handler(Box::new(OnLanguageEvent::new(this.watcher.clone())));
         LogParserState::start(this.clone()); // pass Arc
         this
     }
