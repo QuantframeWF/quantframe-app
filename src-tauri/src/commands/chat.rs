@@ -126,6 +126,11 @@ pub async fn chat_delete(
                 format!("Deleted chat with id {}", id),
                 &LoggerOptions::default(),
             );
+            // Leaving a chat drops it from the cache, so send the window the new unread
+            // total; otherwise the chat badge keeps counting messages from the deleted chat.
+            emit_update_user!(
+                json!({ "unread_messages": app.wfm_client.chat().cache_chats().total_unread_count() })
+            );
 
             track_event!(
                 ApplicationEvent::ChatDelete,
