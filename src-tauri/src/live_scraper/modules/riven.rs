@@ -190,7 +190,11 @@ impl RivenModule {
 
             // Track whether the listed price is driven by the prediction model.
             let is_predicted = predicted.is_some();
-            if stock_riven.properties.get_property_value("is_predicted", false) != is_predicted {
+            if stock_riven
+                .properties
+                .get_property_value("is_predicted", false)
+                != is_predicted
+            {
                 stock_riven
                     .properties
                     .set_property_value("is_predicted", is_predicted);

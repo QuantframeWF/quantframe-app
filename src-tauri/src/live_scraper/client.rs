@@ -1,3 +1,4 @@
+use crate::live_scraper::types::{backoff::MAX_FAILURES, Backoff};
 use crate::{
     emit_error,
     enums::*,
@@ -15,7 +16,6 @@ use std::{
     time::{Duration, Instant},
 };
 use utils::{get_location, info, warning, LogLevel, LoggerOptions};
-use crate::live_scraper::types::{backoff::MAX_FAILURES, Backoff};
 
 // ---------------------------------------------------------------- error recovery
 // A warframe.market hiccup (a 500, a dropped connection) used to stop the whole scraper.
