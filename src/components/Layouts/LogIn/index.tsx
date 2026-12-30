@@ -33,7 +33,7 @@ export function LogInLayout() {
 
       if (link.id == lastPage || !link.id) return;
       setLastPage(link.id || "");
-      AddMetric("page_view", { page: link.id });
+      AddMetric("page_view", { page: link.id, success: "true" });
     },
     [navigate, lastPage],
   );

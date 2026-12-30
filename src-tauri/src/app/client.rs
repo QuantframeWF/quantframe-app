@@ -38,15 +38,10 @@ impl AppState {
         );
         let qf_client = QFClient::new(
             &user.qf_token,
-            "rqf6ahg*RFY3wkn4neq",
             &platform,
             &device_id,
             is_development,
-            &info.name,
             &info.version.to_string(),
-            "N/A",
-            "N/A",
-            "N/A",
             is_pre_release,
         )
         .with_user_agent(&user_agent);
@@ -64,6 +59,7 @@ impl AppState {
             is_development,
             use_temp_db,
             is_pre_release,
+            game_language: None,
             settings,
             wfm_socket: None,
             wfm_chat_socket: None,
@@ -94,7 +90,12 @@ impl AppState {
             state.analytics.start();
             state.analytics.track_event(
                 qf_api::enums::app_events::ApplicationEvent::AppStart,
-                [("version", info.version.to_string())],
+                [
+                    ("version", info.version.to_string()),
+                    ("platform", platform.to_string()),
+                    ("use_temp_db", use_temp_db.to_string()),
+                    ("success", "true".to_string()),
+                ],
             );
         } else {
             state.analytics.stop();
