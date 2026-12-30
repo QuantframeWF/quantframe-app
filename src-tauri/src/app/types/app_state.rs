@@ -32,6 +32,7 @@ pub struct AppState {
     pub analytics: Arc<Analytics>,
     pub is_development: bool,
     pub is_pre_release: bool,
+    pub game_language: Option<String>,
     pub use_temp_db: bool,
     pub wfm_socket: Option<WsClient>,
     pub wfm_chat_socket: Option<WsClient>,

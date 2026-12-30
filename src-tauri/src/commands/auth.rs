@@ -45,7 +45,7 @@ pub async fn auth_login(
     let mut cache_state = cache.lock()?.clone();
 
     let result = async {
-        let (qf_client, wfm_user, _qf_user, updated_user, ws, ws_chat) =
+        let (qf_client, _qf_user, updated_user, ws, ws_chat) =
             app_state.login(&email, &password).await?;
 
         info(
@@ -81,9 +81,6 @@ pub async fn auth_login(
             .apply_item_info(&cache)?;
 
         // Update the single QF client in place instead of replacing it.
-        app.qf_client.set_wfm_id(&wfm_user.id);
-        app.qf_client.set_wfm_username(&wfm_user.ingame_name);
-        app.qf_client.set_wfm_platform(&wfm_user.platform);
         app.qf_client.set_token(&updated_user.qf_token);
         app.analytics.set_client(app.qf_client.clone());
         app.user = updated_user.clone();

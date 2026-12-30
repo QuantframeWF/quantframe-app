@@ -38,17 +38,7 @@ impl AppState {
         &self,
         email: &str,
         password: &str,
-    ) -> Result<
-        (
-            QFClient,
-            WFUserPrivate,
-            QFUserPrivate,
-            User,
-            WsClient,
-            WsClient,
-        ),
-        Error,
-    > {
+    ) -> Result<(QFClient, QFUserPrivate, User, WsClient, WsClient), Error> {
         // WFM: sign in and update the already-created client in place. Its
         // shared base makes the new token visible to every clone.
         let device_id = self.wfm_client.get_device_id();
@@ -86,9 +76,6 @@ impl AppState {
 
         // QF: set the WFM details on a client used for authentication.
         let mut qf_client = self.qf_client.clone();
-        qf_client.set_wfm_id(&wfm_user.id);
-        qf_client.set_wfm_username(&wfm_user.ingame_name);
-        qf_client.set_wfm_platform(&wfm_user.platform);
 
         let qf_user = self.authenticate_qf_user(&qf_client, &wfm_user).await?;
         user.qf_token = qf_user.token.clone().unwrap();
@@ -96,7 +83,7 @@ impl AppState {
         let updated_user = update_user(user, &wfm_user, &qf_user);
         let (ws, ws_chat) = setup_socket(self.wfm_client.clone()).await?;
         updated_user.save()?;
-        Ok((qf_client, wfm_user, qf_user, updated_user, ws, ws_chat))
+        Ok((qf_client, qf_user, updated_user, ws, ws_chat))
     }
 
     pub async fn validate(&mut self) -> Result<(WFUserPrivate, QFUserPrivate), Error> {
@@ -119,9 +106,6 @@ impl AppState {
         })?;
         let mut wfm_user = self.wfm_client.get_user().unwrap();
         wfm_user.unread_messages = self.wfm_client.chat().cache_chats().total_unread_count() as i16;
-        self.qf_client.set_wfm_id(&wfm_user.id);
-        self.qf_client.set_wfm_username(&wfm_user.ingame_name);
-        self.qf_client.set_wfm_platform(&wfm_user.platform);
         let qf_user = match self.qf_client.authentication().me().await {
             Ok(u) => u,
             Err(QFApiError::Unauthorized(err)) if err.error.message.contains("Unauthorized") => {

@@ -62,7 +62,18 @@ pub static SENSITIVE_FIELDS: &[&str] = &[
     "wfm_token",
     "webhook",
     "slug",
+    "x-api-key",
 ];
+
+/// API key is baked in only for release binaries built by GitHub Actions.
+/// ponytail: embedded secret is extractable from the binary; real enforcement
+/// needs server-side validation + per-user auth/attestation.
+fn build_api_key() -> String {
+    match option_env!("QF_API_KEY") {
+        Some(key) if !key.trim().is_empty() => key.trim().to_string(),
+        _ => "N/A".to_string(),
+    }
+}
 // Callback types
 pub type ClientCallback = Box<dyn Fn(&str, &Value) + Send + Sync>;
 #[derive(Clone)]
@@ -70,15 +81,10 @@ pub struct Client {
     self_arc: OnceLock<Arc<Client>>,
     http_client: reqwest::Client,
     pub token: String,
-    app_id: String,
     platform: String,
     pub device: String,
     is_development: bool,
-    app: String,
     version: String,
-    wfm_platform: String,
-    wfm_username: String,
-    wfm_id: String,
     is_pre_release: bool,
     user_agent: String,
     limiter: Arc<RateLimiter<NotKeyed, InMemoryState, DefaultClock>>,
@@ -102,15 +108,10 @@ impl Client {
                     self_arc: OnceLock::new(),
                     http_client: self.http_client.clone(),
                     token: self.token.clone(),
-                    app_id: self.app_id.clone(),
                     platform: self.platform.clone(),
                     device: self.device.clone(),
                     is_development: self.is_development.clone(),
-                    app: self.app.clone(),
                     version: self.version.clone(),
-                    wfm_platform: self.wfm_platform.clone(),
-                    wfm_username: self.wfm_username.clone(),
-                    wfm_id: self.wfm_id.clone(),
                     is_pre_release: self.is_pre_release.clone(),
                     user_agent: self.user_agent.clone(),
                     limiter: self.limiter.clone(),
@@ -150,37 +151,27 @@ impl Client {
      */
     pub fn new(
         token: &str,
-        app_id: &str,
         platform: &str,
         device: &str,
         is_development: bool,
-        app: &str,
         version: &str,
-        wfm_platform: &str,
-        wfm_username: &str,
-        wfm_id: &str,
         is_pre_release: bool,
     ) -> Self {
         Self {
             self_arc: OnceLock::new(),
             http_client: reqwest::Client::new(),
             token: token.to_string(),
-            app_id: app_id.to_string(),
             platform: platform.to_string(),
             device: device.to_string(),
             is_development: is_development,
-            app: app.to_string(),
             version: version.to_string(),
-            wfm_platform: wfm_platform.to_string(),
-            wfm_username: wfm_username.to_string(),
-            wfm_id: wfm_id.to_string(),
             is_pre_release,
             user_agent: format!(
                 "QF API Client/{} ({}, {}, {}, {})",
                 env!("CARGO_PKG_VERSION"),
                 platform,
                 device,
-                app,
+                env!("CARGO_PKG_NAME"),
                 version
             ),
             limiter: build_limiter(REQUESTS_PER_SECOND).into(),
@@ -225,23 +216,19 @@ impl Client {
 
         // Add the required headers
         default_headers.insert("Content-Type", "application/json".parse().unwrap());
-        default_headers.insert("AppId", self.app_id.parse().unwrap());
         default_headers.insert("Platform", self.platform.parse().unwrap());
         default_headers.insert("Device", self.device.parse().unwrap());
         default_headers.insert(
             "IsDevelopment",
             self.is_development.to_string().parse().unwrap(),
         );
-        default_headers.insert("App", self.app.parse().unwrap());
         default_headers.insert("Version", self.version.parse().unwrap());
-        default_headers.insert("WFMPlatform", self.wfm_platform.parse().unwrap());
-        default_headers.insert("WFMUsername", self.wfm_username.parse().unwrap());
-        default_headers.insert("WFMId", self.wfm_id.parse().unwrap());
         default_headers.insert(
             "IsPreRelease",
             self.is_pre_release.to_string().parse().unwrap(),
         );
         default_headers.insert("User-Agent", self.user_agent.parse().unwrap());
+        default_headers.insert("X-API-Key", build_api_key().parse().unwrap());
 
         // If the client is authenticated, add the token to the headers
         if self.token != "" {
@@ -451,28 +438,6 @@ impl Client {
 // ---------- Client Get/Set Methods ----------
 impl Client {
     /**
-     * Sets the WFM platform for the client.
-     * This is used to identify the WFM platform making the requests.
-     * # Arguments
-     * * `wfm_platform` - A string representing the WFM platform (e.g., "web", "mobile").
-     */
-    pub fn set_wfm_platform(&mut self, wfm_platform: impl Into<String>) {
-        self.wfm_platform = wfm_platform.into();
-        // Update routes with new client reference
-        self.update_routes_client();
-    }
-    /**
-     * Sets the WFM username for the client.
-     * This is used to identify the WFM user making the requests.
-     * # Arguments
-     * * `wfm_username` - A string representing the WFM username.
-     */
-    pub fn set_wfm_username(&mut self, wfm_username: impl Into<String>) {
-        self.wfm_username = wfm_username.into();
-        // Update routes with new client reference
-        self.update_routes_client();
-    }
-    /**
      * Sets JWT token for the client.
      * This is used to identify the WFM user ID making the requests.
      * # Arguments
@@ -483,17 +448,7 @@ impl Client {
         // Update routes with new client reference
         self.update_routes_client();
     }
-    /**
-     * Sets the WFM ID for the client.
-     * This is used to identify the WFM user ID making the requests.
-     * # Arguments
-     * * `wfm_id` - A string representing the WFM user ID.
-     */
-    pub fn set_wfm_id(&mut self, wfm_id: impl Into<String>) {
-        self.wfm_id = wfm_id.into();
-        // Update routes with new client reference
-        self.update_routes_client();
-    }
+
     /**
      * Updates the client reference in the routes.
      * This is useful for cloning routes when the client state changes.
