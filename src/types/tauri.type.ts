@@ -338,6 +338,7 @@ export namespace TauriTypes {
     version: string;
     is_dev: boolean;
     is_pre_release: boolean;
+    game_language: string | null;
     tos_uuid: string;
     use_temp_db: boolean;
     patreon_usernames: string[];

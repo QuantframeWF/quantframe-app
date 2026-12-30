@@ -37,7 +37,7 @@ mod wf_inventory;
 pub mod enums;
 mod helper;
 pub mod live_scraper;
-mod log_parser;
+pub mod log_parser;
 mod types;
 
 pub static APP: OnceLock<tauri::AppHandle> = OnceLock::new();
@@ -54,6 +54,7 @@ pub static SENSITIVE_FIELDS: &[&str] = &[
     "wfm_token",
     "webhook",
     "slug",
+    "x-api-key",
 ];
 
 // If use_debug is true the debug database will be used and all data will be lost on restart
