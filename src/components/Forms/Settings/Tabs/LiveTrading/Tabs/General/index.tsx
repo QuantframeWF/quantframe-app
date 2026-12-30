@@ -6,7 +6,7 @@ import { SelectMultipleItems } from "@components/Forms/SelectMultipleItems";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { TextTranslate } from "@components/Shared/TextTranslate";
 import { faHandshake, faTrash } from "@fortawesome/free-solid-svg-icons";
-import { useTranslateCommon, useTranslateEnums, useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateCommon, translateEnums, translateForms } from "@hooks/translate.hook";
 import { Box, Button, Checkbox, Divider, Flex, Group, Modal, MultiSelect, Paper, RangeSlider, Select, Stack, Tooltip } from "@mantine/core";
 import { useForm, UseFormReturnType } from "@mantine/form";
 import { useDisclosure } from "@mantine/hooks";
@@ -51,17 +51,17 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
     queryFn: () => api.cache.getTradableItems(),
   });
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`settings.tabs.live_scraper.general.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateStockMode = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateEnums(`stock_mode.${key}`, { ...context }, i18Key);
-  const useTranslateTradeMode = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateEnums(`trade_mode.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`settings.tabs.live_scraper.general.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateStockMode = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateEnums(`stock_mode.${key}`, { ...context }, i18Key);
+  const translateTradeMode = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateEnums(`trade_mode.${key}`, { ...context }, i18Key);
 
-  const useTranslateBlacklist = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`black_list.${key}`, { ...context }, i18Key);
+  const translateBlacklist = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`black_list.${key}`, { ...context }, i18Key);
 
   useEffect(() => {
     if (!tradableItems) return;
@@ -148,11 +148,11 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
     <Box h="100%" p={"md"}>
       <Modal zIndex={299} opened={opened} onClose={close} withCloseButton={false} centered>
         <MultiSelect
-          label={useTranslateFormFields("trade_modes.label")}
-          description={useTranslateFormFields("trade_modes.description")}
+          label={translateFormFields("trade_modes.label")}
+          description={translateFormFields("trade_modes.description")}
           w={250}
           data={Object.values(TauriTypes.TradeMode).map((status) => {
-            return { value: status, label: useTranslateTradeMode(status) };
+            return { value: status, label: translateTradeMode(status) };
           })}
           {...formLeft.getInputProps("disable_for")}
         />
@@ -162,11 +162,11 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
           <Group gap="md">
             <Select
               allowDeselect={false}
-              label={useTranslateFormFields("stock_mode.label")}
-              description={useTranslateFormFields(`stock_mode.description.${form.values.live_scraper.general.stock_mode}`)}
-              placeholder={useTranslateFormFields("stock_mode.placeholder")}
+              label={translateFormFields("stock_mode.label")}
+              description={translateFormFields(`stock_mode.description.${form.values.live_scraper.general.stock_mode}`)}
+              placeholder={translateFormFields("stock_mode.placeholder")}
               data={Object.values(TauriTypes.StockMode).map((status) => {
-                return { value: status, label: useTranslateStockMode(status) };
+                return { value: status, label: translateStockMode(status) };
               })}
               {...form.getInputProps(getFieldPath("general.stock_mode"))}
               radius="md"
@@ -176,44 +176,44 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
                 form.values.live_scraper.general.stock_mode != TauriTypes.StockMode.Item &&
                 form.values.live_scraper.general.stock_mode != TauriTypes.StockMode.All
               }
-              label={useTranslateFormFields("trade_modes.label")}
+              label={translateFormFields("trade_modes.label")}
               w={"30%"}
-              description={useTranslateFormFields(`trade_modes.description`)}
+              description={translateFormFields(`trade_modes.description`)}
               data={Object.values(TauriTypes.TradeMode).map((status) => {
-                return { value: status, label: useTranslateTradeMode(status) };
+                return { value: status, label: translateTradeMode(status) };
               })}
               {...form.getInputProps(getFieldPath("general.trade_modes"))}
               radius="md"
             />
           </Group>
           <Group gap={"md"} mt={25}>
-            <Tooltip label={useTranslateFormFields("report_to_wfm.tooltip")}>
+            <Tooltip label={translateFormFields("report_to_wfm.tooltip")}>
               <Checkbox
-                label={useTranslateFormFields("report_to_wfm.label")}
+                label={translateFormFields("report_to_wfm.label")}
                 checked={form.values.live_scraper.general.report_to_wfm}
                 onChange={(event) => form.setFieldValue(getFieldPath("general.report_to_wfm"), event.currentTarget.checked)}
                 error={form.errors.report_to_wfm}
               />
             </Tooltip>
-            <Tooltip label={useTranslateFormFields("auto_delete.tooltip")}>
+            <Tooltip label={translateFormFields("auto_delete.tooltip")}>
               <Checkbox
-                label={useTranslateFormFields("auto_delete.label")}
+                label={translateFormFields("auto_delete.label")}
                 checked={form.values.live_scraper.general.auto_delete}
                 onChange={(event) => form.setFieldValue(getFieldPath("general.auto_delete"), event.currentTarget.checked)}
                 error={form.errors.auto_delete}
               />
             </Tooltip>
-            <Tooltip label={useTranslateFormFields("auto_trade.tooltip")}>
+            <Tooltip label={translateFormFields("auto_trade.tooltip")}>
               <Checkbox
-                label={useTranslateFormFields("auto_trade.label")}
+                label={translateFormFields("auto_trade.label")}
                 checked={form.values.live_scraper.general.auto_trade}
                 onChange={(event) => form.setFieldValue(getFieldPath("general.auto_trade"), event.currentTarget.checked)}
                 error={form.errors.auto_trade}
               />
             </Tooltip>
-            <Tooltip label={useTranslateFormFields("delete_conflicting_orders.tooltip")}>
+            <Tooltip label={translateFormFields("delete_conflicting_orders.tooltip")}>
               <Checkbox
-                label={useTranslateFormFields("delete_conflicting_orders.label")}
+                label={translateFormFields("delete_conflicting_orders.label")}
                 checked={form.values.live_scraper.general.delete_conflicting_orders}
                 onChange={(event) => form.setFieldValue(getFieldPath("general.delete_conflicting_orders"), event.currentTarget.checked)}
                 error={form.errors.delete_conflicting_orders}
@@ -229,7 +229,7 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
                 setViewMode(ViewMode.Blacklist);
               }}
             >
-              {useTranslateForm("buttons.edit_blacklist_label", { count: form.values.live_scraper.items.general.blacklist?.length || 0 })}
+              {translateForm("buttons.edit_blacklist_label", { count: form.values.live_scraper.items.general.blacklist?.length || 0 })}
             </Button>
             <Button
               onClick={() => {
@@ -238,7 +238,7 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
                 setViewMode(ViewMode.BuyList);
               }}
             >
-              {useTranslateForm("buttons.edit_buy_list_label", { count: form.values.live_scraper.items.general.buy_list?.length || 0 })}
+              {translateForm("buttons.edit_buy_list_label", { count: form.values.live_scraper.items.general.buy_list?.length || 0 })}
             </Button>
           </Group>
         </Box>
@@ -246,14 +246,14 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
       {viewMode == ViewMode.Blacklist && (
         <Stack>
           <SelectMultipleItems<BlackList>
-            leftTitle={useTranslateBlacklist("available_items_label")}
-            rightTitle={useTranslateBlacklist("selected_items_label")}
+            leftTitle={translateBlacklist("available_items_label")}
+            rightTitle={translateBlacklist("selected_items_label")}
             selectedItems={form.values.live_scraper.items.general.blacklist || []}
             onChange={(items) => form.setFieldValue(getFieldPath("items.general"), { ...form.values.live_scraper.items.general, blacklist: items })}
             getId={(item) => item.wfmId}
             onBeforeAdd={(item) => {
               if (!formLeft.values.disable_for || formLeft.values.disable_for.length === 0) {
-                notifications.show({ color: "red.7", message: useTranslateBlacklist("no_trade_selected") });
+                notifications.show({ color: "red.7", message: translateBlacklist("no_trade_selected") });
                 open();
                 return false;
               }
@@ -262,7 +262,7 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
             }}
             onBeforeAddAll={(items) => {
               if (!formLeft.values.disable_for || formLeft.values.disable_for.length === 0) {
-                notifications.show({ color: "red.7", message: useTranslateBlacklist("no_trade_selected") });
+                notifications.show({ color: "red.7", message: translateBlacklist("no_trade_selected") });
                 return false;
               }
               items.forEach((item) => {
@@ -274,9 +274,9 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
               items: availableItems || [],
               idAccessor: "wfmId",
               columns: [
-                { sortable: true, accessor: "name", title: useTranslateBlacklist("name_title") },
-                { sortable: true, accessor: "trade_tax", title: useTranslateBlacklist("trade_tax_title") },
-                { sortable: true, accessor: "mr_requirement", title: useTranslateBlacklist("mr_requirement_title") },
+                { sortable: true, accessor: "name", title: translateBlacklist("name_title") },
+                { sortable: true, accessor: "trade_tax", title: translateBlacklist("trade_tax_title") },
+                { sortable: true, accessor: "mr_requirement", title: translateBlacklist("mr_requirement_title") },
               ],
               searchable: true,
               searchValue: formLeft.values.query || "",
@@ -286,7 +286,7 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
                   <Group>
                     <Flex direction="column">
                       <TextTranslate
-                        i18nKey={useTranslateBlacklist("mr_requirement_label", undefined, true)}
+                        i18nKey={translateBlacklist("mr_requirement_label", undefined, true)}
                         values={{ min: formLeft.values.mrRequirementRange?.[0] || 0, max: formLeft.values.mrRequirementRange?.[1] || 15 }}
                       />
                       <RangeSlider
@@ -301,7 +301,7 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
                     </Flex>
                     <Flex direction="column">
                       <TextTranslate
-                        i18nKey={useTranslateBlacklist("trade_tax_label", undefined, true)}
+                        i18nKey={translateBlacklist("trade_tax_label", undefined, true)}
                         values={{ min: formLeft.values.tradeTaxRange?.[0] || 0, max: formLeft.values.tradeTaxRange?.[1] || 2100000 }}
                       />
                       <RangeSlider w={"150px"} color="blue" step={1000} min={0} max={2100000} {...formLeft.getInputProps("tradeTaxRange")} />
@@ -317,7 +317,7 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
               searchRightSection: (
                 <ActionWithTooltip
                   color="yellow.7"
-                  tooltip={useTranslateBlacklist("set_trade_modes_tooltip", {
+                  tooltip={translateBlacklist("set_trade_modes_tooltip", {
                     modes: formLeft.values.disable_for && formLeft.values.disable_for.length > 0 ? formLeft.values.disable_for.join(", ") : "N/A",
                   })}
                   icon={faHandshake}
@@ -336,13 +336,13 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
               onSearchChange: (val) => formRight.setFieldValue("query", val),
               filter: BuildFilter(formRight.values),
               columns: [
-                { sortable: true, accessor: "name", title: useTranslateBlacklist("name_title") },
-                { sortable: true, accessor: "trade_tax", title: useTranslateBlacklist("trade_tax_title") },
-                { sortable: true, accessor: "mr_requirement", title: useTranslateBlacklist("mr_requirement_title") },
+                { sortable: true, accessor: "name", title: translateBlacklist("name_title") },
+                { sortable: true, accessor: "trade_tax", title: translateBlacklist("trade_tax_title") },
+                { sortable: true, accessor: "mr_requirement", title: translateBlacklist("mr_requirement_title") },
                 {
                   accessor: "disabled_for",
-                  title: useTranslateBlacklist("disabled_for_title"),
-                  render: (item) => item.disabled_for?.map((mode) => useTranslateTradeMode(mode)).join(", ") || "N/A",
+                  title: translateBlacklist("disabled_for_title"),
+                  render: (item) => item.disabled_for?.map((mode) => translateTradeMode(mode)).join(", ") || "N/A",
                 },
               ],
             }}
@@ -356,7 +356,7 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
               setViewMode(ViewMode.General);
             }}
           >
-            {useTranslateBlacklist("go_back_label")}
+            {translateBlacklist("go_back_label")}
           </Button>
         </Stack>
       )}
@@ -383,19 +383,19 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
             columns={[
               {
                 accessor: "wfmId",
-                title: useTranslateForm("columns.name"),
+                title: translateForm("columns.name"),
                 render: (item) => GetNameById(item.wfmId),
               },
               {
                 accessor: "max_price",
-                title: useTranslateForm("columns.maximum_price"),
+                title: translateForm("columns.maximum_price"),
               },
               {
                 accessor: "actions",
-                title: useTranslateCommon("datatable_columns.actions.title"),
+                title: translateCommon("datatable_columns.actions.title"),
                 render: (item) => (
                   <ActionWithTooltip
-                    tooltip={useTranslateCommon("datatable_columns.actions.buttons.delete_tooltip")}
+                    tooltip={translateCommon("datatable_columns.actions.buttons.delete_tooltip")}
                     icon={faTrash}
                     color="red.7"
                     actionProps={{ size: "sm" }}
@@ -420,7 +420,7 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
               setViewMode(ViewMode.General);
             }}
           >
-            {useTranslateBlacklist("go_back_label")}
+            {translateBlacklist("go_back_label")}
           </Button>
         </Stack>
       )}

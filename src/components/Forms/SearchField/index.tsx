@@ -1,5 +1,5 @@
 import { Group, Box, TextInput, Collapse, Divider } from "@mantine/core";
-import { useTranslateComponent } from "@hooks/useTranslate.hook";
+import { translateComponent } from "@hooks/translate.hook";
 import { faAdd, faFilter, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { useToggle } from "@mantine/hooks";
 import { useEffect, useState } from "react";
@@ -36,10 +36,10 @@ export function SearchField({
   const [sectionWidth, setSectionWidth] = useState(115);
 
   // Translate general
-  const useTranslateSearchField = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`searchfield.${key}`, { ...context }, i18Key);
-  const useTranslateSearchFieldButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`searchfield.buttons.${key}`, { ...context }, i18Key);
+  const translateSearchField = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`searchfield.${key}`, { ...context }, i18Key);
+  const translateSearchFieldButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`searchfield.buttons.${key}`, { ...context }, i18Key);
 
   // On change
   useEffect(() => {
@@ -63,8 +63,8 @@ export function SearchField({
           if (event.key === "Enter" && onSearch) onSearch(value);
         }}
         onChange={(event) => onChange(event.currentTarget.value)}
-        label={useTranslateSearchField("label")}
-        placeholder={useTranslateSearchField("placeholder")}
+        label={translateSearchField("label")}
+        placeholder={translateSearchField("placeholder")}
         description={description}
         rightSectionWidth={rightSectionWidth ?? sectionWidth}
         rightSection={
@@ -73,7 +73,7 @@ export function SearchField({
             {rightSection}
             {filter && (
               <ActionWithTooltip
-                tooltip={useTranslateSearchFieldButtons("filter.tooltip")}
+                tooltip={translateSearchFieldButtons("filter.tooltip")}
                 icon={faFilter}
                 color={openFilter ? "blue.7" : "dark.4"}
                 actionProps={{ size: "sm" }}
@@ -83,7 +83,7 @@ export function SearchField({
             )}
             {onSearch && !hideSearch && (
               <ActionWithTooltip
-                tooltip={useTranslateSearchFieldButtons("search.tooltip")}
+                tooltip={translateSearchFieldButtons("search.tooltip")}
                 icon={faSearch}
                 color={"blue.7"}
                 actionProps={{ size: "sm", disabled: searchDisabled ?? false }}
@@ -95,7 +95,7 @@ export function SearchField({
             )}
             {onCreate && (
               <ActionWithTooltip
-                tooltip={useTranslateSearchFieldButtons("create.tooltip")}
+                tooltip={translateSearchFieldButtons("create.tooltip")}
                 icon={faAdd}
                 color={"green"}
                 actionProps={{ size: "sm" }}

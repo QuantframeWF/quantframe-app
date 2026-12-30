@@ -1,6 +1,6 @@
 import { Box, Image, Text, NumberFormatter, useMantineTheme } from "@mantine/core";
 import { DataTable } from "mantine-datatable";
-import { useTranslateComponent } from "@hooks/useTranslate.hook";
+import { translateComponent } from "@hooks/translate.hook";
 import { TauriTypes } from "$types";
 
 export type BestByCategoryTableProps = {
@@ -9,8 +9,8 @@ export type BestByCategoryTableProps = {
 
 export const BestByCategoryTable = ({ records = [] }: BestByCategoryTableProps) => {
   const theme = useMantineTheme();
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`best_by_category_table.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`best_by_category_table.${key}`, { ...context }, i18Key);
 
   return (
     <DataTable
@@ -19,7 +19,7 @@ export const BestByCategoryTable = ({ records = [] }: BestByCategoryTableProps) 
       columns={[
         {
           accessor: "name",
-          title: useTranslate("datatable.columns.name"),
+          title: translate("datatable.columns.name"),
           width: "150px",
           render: ({ properties }) => (
             <Box style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -30,17 +30,17 @@ export const BestByCategoryTable = ({ records = [] }: BestByCategoryTableProps) 
         },
         {
           accessor: "revenue",
-          title: useTranslate("datatable.columns.revenue"),
+          title: translate("datatable.columns.revenue"),
           render: ({ revenue }) => <NumberFormatter thousandSeparator="." decimalSeparator="," value={revenue} />,
         },
         {
           accessor: "expense",
-          title: useTranslate("datatable.columns.expense"),
+          title: translate("datatable.columns.expense"),
           render: ({ expenses }) => <NumberFormatter thousandSeparator="." decimalSeparator="," value={expenses} />,
         },
         {
           accessor: "profit",
-          title: useTranslate("datatable.columns.profit"),
+          title: translate("datatable.columns.profit"),
           render: ({ total_profit }) => (
             <NumberFormatter
               style={{
@@ -54,12 +54,12 @@ export const BestByCategoryTable = ({ records = [] }: BestByCategoryTableProps) 
         },
         {
           accessor: "profit_margin",
-          title: useTranslate("datatable.columns.profit_margin"),
+          title: translate("datatable.columns.profit_margin"),
           render: ({ profit_margin }) => <NumberFormatter decimalScale={2} suffix=" %" value={profit_margin} />,
         },
         {
           accessor: "quantity",
-          title: useTranslate("datatable.columns.quantity"),
+          title: translate("datatable.columns.quantity"),
           render: ({ total_transactions }) => <NumberFormatter thousandSeparator="." decimalSeparator="," value={total_transactions} />,
         },
       ]}

@@ -10,7 +10,7 @@ import { useLiveScraperContext } from "@contexts/liveScraper.context";
 import { faDownload, faEdit, faMessage, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
-import { useTranslateCommon, useTranslateEnums, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateCommon, translateEnums, translatePages } from "@hooks/translate.hook";
 import { Box, Grid, Group } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
@@ -49,12 +49,12 @@ export const WishListPanel = ({ isActive }: WishListPanelProps = {}) => {
   }, []);
 
   // Translate
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`live_scraper.${key}`, { ...context }, i18Key);
-  const useTranslateSegments = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`segments.${key}`, { ...context }, i18Key);
-  const useTranslateStockStatus = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateEnums(`stock_status.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`live_scraper.${key}`, { ...context }, i18Key);
+  const translateSegments = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`segments.${key}`, { ...context }, i18Key);
+  const translateStockStatus = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateEnums(`stock_status.${key}`, { ...context }, i18Key);
   // Queries
   const { paginationQuery, financialReportQuery, statusCountsQuery, refetchQueries } = useWishListQueries({ queryData, isActive });
 
@@ -107,8 +107,8 @@ export const WishListPanel = ({ isActive }: WishListPanelProps = {}) => {
                     "data-color-mode": "bg",
                     "data-stock-status": key,
                   }}
-                  text={useTranslateStockStatus(`${key}`) + ` (${count})`}
-                  tooltip={useTranslateStockStatus(`details.${key}`)}
+                  text={translateStockStatus(`${key}`) + ` (${count})`}
+                  tooltip={translateStockStatus(`details.${key}`)}
                 />
               ))}
           </Group>
@@ -117,7 +117,7 @@ export const WishListPanel = ({ isActive }: WishListPanelProps = {}) => {
           <StatsWithSegments
             showPercent
             percentSymbol="%"
-            segments={[{ label: useTranslateSegments("listed"), count: financialReportQuery.data?.revenue || 0, color: "var(--qf-positive-color)" }]}
+            segments={[{ label: translateSegments("listed"), count: financialReportQuery.data?.revenue || 0, color: "var(--qf-positive-color)" }]}
           />
         </Grid.Col>
       </Grid>
@@ -128,26 +128,26 @@ export const WishListPanel = ({ isActive }: WishListPanelProps = {}) => {
         rightSection={
           <Group gap={3}>
             <ActionWithTooltip
-              tooltip={useTranslate("export_json_tooltip")}
+              tooltip={translate("export_json_tooltip")}
               icon={faDownload}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm", disabled: !canExport }}
               onClick={() => exportMutation.mutate(queryData)}
             />
             <ActionWithTooltip
-              tooltip={useTranslate("update_multiple_tooltip")}
+              tooltip={translate("update_multiple_tooltip")}
               icon={faEdit}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
               onClick={() => OpenUpdateMultipleModal(selectedRecords.map((r) => r.id))}
             />
             <ActionWithTooltip
-              tooltip={useTranslate("wts_multiple_tooltip")}
+              tooltip={translate("wts_multiple_tooltip")}
               icon={faMessage}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
               onClick={async () => {
-                let filteredRecords = selectedRecords.filter((r) => r.list_price && r.list_price > 0);
+                const filteredRecords = selectedRecords.filter((r) => r.list_price && r.list_price > 0);
                 OpenWTBModal({
                   prefix: "WTB ",
                   suffix: " :heart:",
@@ -157,7 +157,7 @@ export const WishListPanel = ({ isActive }: WishListPanelProps = {}) => {
               }}
             />
             <ActionWithTooltip
-              tooltip={useTranslate("delete_multiple_tooltip")}
+              tooltip={translate("delete_multiple_tooltip")}
               icon={faTrashCan}
               color="red.7"
               iconProps={{ size: "xs" }}
@@ -195,15 +195,16 @@ export const WishListPanel = ({ isActive }: WishListPanelProps = {}) => {
         }}
         onCellClick={({ record, column }) => {
           switch (column.accessor) {
-            case "item_name":
-              let name = record.item_name;
+            case "item_name": {
+              const name = record.item_name;
               navigator.clipboard.writeText(name);
               notifications.show({
-                title: useTranslateCommon("notifications.copy_to_clipboard.title"),
-                message: useTranslateCommon("notifications.copy_to_clipboard.message", { message: name }),
+                title: translateCommon("notifications.copy_to_clipboard.title"),
+                message: translateCommon("notifications.copy_to_clipboard.message", { message: name }),
                 color: "green.7",
               });
               break;
+            }
           }
         }}
         selectedRecords={selectedRecords}
@@ -212,19 +213,19 @@ export const WishListPanel = ({ isActive }: WishListPanelProps = {}) => {
         columns={[
           {
             accessor: "item_name",
-            title: useTranslateCommon("item_name.title"),
+            title: translateCommon("item_name.title"),
             sortable: true,
             render: (row) => <ItemName hideQuantity color="gray.4" size="md" value={row} />,
           },
           {
             accessor: "quantity",
-            title: useTranslateCommon("datatable_columns.quantity.title"),
+            title: translateCommon("datatable_columns.quantity.title"),
           },
           {
             accessor: "maximum_price",
             width: 310,
             sortable: true,
-            title: useTranslateCommon("datatable_columns.maximum_price.title"),
+            title: translateCommon("datatable_columns.maximum_price.title"),
             render: ({ id, properties }) => (
               <ColumnMinMaxPrice
                 i18nKey="maximum_price"
@@ -237,14 +238,14 @@ export const WishListPanel = ({ isActive }: WishListPanelProps = {}) => {
           },
           {
             accessor: "list_price",
-            title: useTranslateCommon("datatable_columns.list_price"),
+            title: translateCommon("datatable_columns.list_price"),
             render: ({ properties, quantity, list_price }) => (
               <ColumnListPrice list_price={list_price} quantity={quantity} properties={properties} />
             ),
           },
           {
             accessor: "actions",
-            title: useTranslateCommon("datatable_columns.actions.title"),
+            title: translateCommon("datatable_columns.actions.title"),
             width: 215,
             render: (row) => (
               <ColumnActions

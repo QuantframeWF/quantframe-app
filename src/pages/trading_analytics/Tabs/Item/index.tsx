@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { QuantframeApiTypes, TauriTypes } from "$types";
 import { useQueries } from "./queries";
 import { SearchField } from "@components/Forms/SearchField";
-import { useTranslateCommon, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateCommon, translatePages } from "@hooks/translate.hook";
 import classes from "../../TradingAnalytics.module.css";
 import { DataTable } from "mantine-datatable";
 import { getSafePage } from "@utils/helper";
@@ -40,12 +40,12 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
   });
 
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`trading_analytics.${key}`, { ...context }, i18Key);
-  const useTranslateTabItem = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`tabs.item.${key}`, { ...context }, i18Key);
-  const useTranslateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`trading_analytics.${key}`, { ...context }, i18Key);
+  const translateTabItem = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`tabs.item.${key}`, { ...context }, i18Key);
+  const translateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
 
   // States
   const [filterOpened, setFilterOpened] = useState<boolean>(false);
@@ -85,7 +85,7 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
           <Group gap={3}>
             <DatePickerInput
               required
-              placeholder={useTranslateTabItem("date_range_placeholder")}
+              placeholder={translateTabItem("date_range_placeholder")}
               minDate={dayjs(queryData.values.to_date).subtract(90, "day").format("YYYY-MM-DD")}
               maxDate={dayjs().subtract(1, "day").format("YYYY-MM-DD")}
               w={200}
@@ -96,7 +96,7 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
               error={queryData.errors.from_date || queryData.errors.to_date}
             />
             <ActionWithTooltip
-              tooltip={useTranslateTabItem("export_json_tooltip")}
+              tooltip={translateTabItem("export_json_tooltip")}
               icon={faDownload}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm", disabled: !canExport || IsLoading() }}
@@ -113,7 +113,7 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
               <Grid.Col span={9}>
                 <SimpleGrid cols={3} spacing={"sm"}>
                   <MinMax
-                    label={useTranslateTabItem("volume_label")}
+                    label={translateTabItem("volume_label")}
                     value={{ min: queryData.values.volume_gt, max: queryData.values.volume_lt }}
                     onChange={(value) => {
                       queryData.setFieldValue("volume_gt", value?.min);
@@ -121,7 +121,7 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
                     }}
                   />
                   <MinMax
-                    label={useTranslateTabItem("supply_label")}
+                    label={translateTabItem("supply_label")}
                     value={{ min: queryData.values.supply_gt, max: queryData.values.supply_lt }}
                     onChange={(value) => {
                       queryData.setFieldValue("supply_gt", value?.min);
@@ -129,7 +129,7 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
                     }}
                   />
                   <MinMax
-                    label={useTranslateTabItem("demand_label")}
+                    label={translateTabItem("demand_label")}
                     value={{ min: queryData.values.demand_gt, max: queryData.values.demand_lt }}
                     onChange={(value) => {
                       queryData.setFieldValue("demand_gt", value?.min);
@@ -137,7 +137,7 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
                     }}
                   />
                   <MinMax
-                    label={useTranslateTabItem("min_price_label")}
+                    label={translateTabItem("min_price_label")}
                     value={{ min: queryData.values.min_price_gt, max: queryData.values.min_price_lt }}
                     onChange={(value) => {
                       queryData.setFieldValue("min_price_gt", value?.min);
@@ -145,7 +145,7 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
                     }}
                   />
                   <MinMax
-                    label={useTranslateTabItem("max_price_label")}
+                    label={translateTabItem("max_price_label")}
                     value={{ min: queryData.values.max_price_gt, max: queryData.values.max_price_lt }}
                     onChange={(value) => {
                       queryData.setFieldValue("max_price_gt", value?.min);
@@ -185,7 +185,7 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
         columns={[
           {
             accessor: "name",
-            title: useTranslateCommon("item_name.title"),
+            title: translateCommon("item_name.title"),
             sortable: true,
             width: 250,
             render: (row) => <ItemName color="gray.4" size="md" value={row} />,
@@ -193,85 +193,85 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
           {
             accessor: "volume",
             sortable: true,
-            title: useTranslateDataGridColumns("volume"),
+            title: translateDataGridColumns("volume"),
             render: ({ volume }) => <NumberFormatter decimalScale={2} value={volume} />,
           },
           {
             accessor: "min_price",
             sortable: true,
-            title: useTranslateDataGridColumns("min_price"),
+            title: translateDataGridColumns("min_price"),
             render: ({ min_price }) => <NumberFormatter decimalScale={2} value={min_price} />,
           },
           {
             accessor: "max_price",
             sortable: true,
-            title: useTranslateDataGridColumns("max_price"),
+            title: translateDataGridColumns("max_price"),
             render: ({ max_price }) => <NumberFormatter decimalScale={2} value={max_price} />,
           },
           {
             accessor: "open_price",
             sortable: true,
-            title: useTranslateDataGridColumns("open_price"),
+            title: translateDataGridColumns("open_price"),
             render: ({ open_price }) => <NumberFormatter decimalScale={2} value={open_price} />,
           },
           {
             accessor: "closed_price",
             sortable: true,
-            title: useTranslateDataGridColumns("closed_price"),
+            title: translateDataGridColumns("closed_price"),
             render: ({ closed_price }) => <NumberFormatter decimalScale={2} value={closed_price} />,
           },
           {
             accessor: "avg_price",
             sortable: true,
-            title: useTranslateDataGridColumns("avg_price"),
+            title: translateDataGridColumns("avg_price"),
             render: ({ avg_price }) => <NumberFormatter decimalScale={2} value={avg_price} />,
           },
           {
             accessor: "wa_price",
             sortable: true,
-            title: useTranslateDataGridColumns("wa_price"),
+            title: translateDataGridColumns("wa_price"),
             render: ({ wa_price }) => <NumberFormatter decimalScale={2} value={wa_price} />,
           },
           {
             accessor: "median",
             sortable: true,
-            title: useTranslateDataGridColumns("median"),
+            title: translateDataGridColumns("median"),
             render: ({ median }) => <NumberFormatter decimalScale={2} value={median} />,
           },
           {
             accessor: "moving_avg",
             sortable: true,
-            title: useTranslateDataGridColumns("moving_avg"),
+            title: translateDataGridColumns("moving_avg"),
             render: ({ moving_avg }) => <NumberFormatter decimalScale={2} value={moving_avg} />,
           },
           {
             accessor: "donch_top",
             sortable: true,
-            title: useTranslateDataGridColumns("donch_top"),
+            title: translateDataGridColumns("donch_top"),
             render: ({ donch_top }) => <NumberFormatter decimalScale={2} value={donch_top} />,
           },
           {
             accessor: "donch_bot",
             sortable: true,
-            title: useTranslateDataGridColumns("donch_bot"),
+            title: translateDataGridColumns("donch_bot"),
             render: ({ donch_bot }) => <NumberFormatter decimalScale={2} value={donch_bot} />,
           },
           {
             accessor: "trading_tax",
             sortable: true,
-            title: useTranslateDataGridColumns("trading_tax"),
+            title: translateDataGridColumns("trading_tax"),
             render: ({ trading_tax }) => <NumberFormatter decimalScale={2} value={trading_tax} />,
           },
           {
             accessor: "supply",
             sortable: true,
-            title: useTranslateDataGridColumns("supply"),
+            title: translateDataGridColumns("supply"),
             render: ({ supply }) => <NumberFormatter decimalScale={2} value={supply} />,
           },
           {
             accessor: "demand",
             sortable: true,
-            title: useTranslateDataGridColumns("demand"),
+            title: translateDataGridColumns("demand"),
             render: ({ demand }) => <NumberFormatter decimalScale={2} value={demand} />,
           },
         ]}

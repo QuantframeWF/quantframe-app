@@ -3,7 +3,7 @@ import classes from "./PriceHistoryListItem.module.css";
 import { PriceHistory } from "$types";
 import { TimerStamp } from "../../Shared/TimerStamp";
 import { ActionWithTooltip } from "../../Shared/ActionWithTooltip";
-import { useTranslateCommon } from "../../../hooks/useTranslate.hook";
+import { translateCommon } from "../../../hooks/translate.hook";
 import { faTrashCan } from "@fortawesome/free-solid-svg-icons";
 export type PriceHistoryListItemProps = {
   index?: number;
@@ -22,7 +22,7 @@ export function PriceHistoryListItem({ history, onDelete, index }: PriceHistoryL
           <TimerStamp date={history.created_at} />
           {onDelete && (
             <ActionWithTooltip
-              tooltip={useTranslateCommon("buttons.delete.label")}
+              tooltip={translateCommon("buttons.delete.label")}
               color={"red.7"}
               icon={faTrashCan}
               actionProps={{ size: "sm" }}

@@ -2,7 +2,7 @@ import { TauriTypes } from "$types";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { Countdown } from "@components/Shared/Countdown";
 import { faClock, faEdit, faEye, faEyeSlash, faFilter, faHammer, faInfo, faPen, faTrashCan } from "@fortawesome/free-solid-svg-icons";
-import { useTranslateCommon } from "@hooks/useTranslate.hook";
+import { translateCommon } from "@hooks/translate.hook";
 import { Group } from "@mantine/core";
 import dayjs from "dayjs";
 export type ColumnActionsProps = {
@@ -36,10 +36,10 @@ export function ColumnActions({
   onEdit,
 }: ColumnActionsProps) {
   // Functions
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateCommon(`datatable_columns.actions.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`buttons.${i18nKeyOverride?.[key] || key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateCommon(`datatable_columns.actions.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`buttons.${i18nKeyOverride?.[key] || key}`, { ...context }, i18Key);
 
   const HideButton = (id: string) => {
     if (!hideButtons) return true;
@@ -66,7 +66,7 @@ export function ColumnActions({
         />
       )}
       <ActionWithTooltip
-        tooltip={useTranslateButtons("manual_tooltip")}
+        tooltip={translateButtons("manual_tooltip")}
         icon={faPen}
         loading={loadingRows.includes(`${row.id}`)}
         color={"green.7"}
@@ -80,7 +80,7 @@ export function ColumnActions({
       {HideButton("open_filter") && (
         <ActionWithTooltip
           {...(buttonProps?.["open_filter"] || {})}
-          tooltip={useTranslateButtons("open_filter_tooltip")}
+          tooltip={translateButtons("open_filter_tooltip")}
           icon={faFilter}
           loading={loadingRows.includes(`${row.id}`)}
           actionProps={{ size: "sm" }}
@@ -92,7 +92,7 @@ export function ColumnActions({
         />
       )}
       <ActionWithTooltip
-        tooltip={useTranslateButtons("auto_tooltip")}
+        tooltip={translateButtons("auto_tooltip")}
         icon={faHammer}
         loading={loadingRows.includes(`${row.id}`)}
         actionProps={{ disabled: !row.list_price, size: "sm" }}
@@ -104,7 +104,7 @@ export function ColumnActions({
         }}
       />
       <ActionWithTooltip
-        tooltip={useTranslateButtons("info_tooltip")}
+        tooltip={translateButtons("info_tooltip")}
         icon={faInfo}
         loading={loadingRows.includes(`${row.id}`)}
         actionProps={{ size: "sm" }}
@@ -117,7 +117,7 @@ export function ColumnActions({
       {onEdit && (
         <ActionWithTooltip
           {...(buttonProps?.["edit"] || {})}
-          tooltip={useTranslateButtons("edit_tooltip")}
+          tooltip={translateButtons("edit_tooltip")}
           icon={faEdit}
           loading={loadingRows.includes(`${row.id}`)}
           actionProps={{ size: "sm" }}
@@ -130,7 +130,7 @@ export function ColumnActions({
       )}
       {onHide && (
         <ActionWithTooltip
-          tooltip={useTranslateButtons(`hide.${row.is_hidden ? "disabled_tooltip" : "enabled_tooltip"}`)}
+          tooltip={translateButtons(`hide.${row.is_hidden ? "disabled_tooltip" : "enabled_tooltip"}`)}
           icon={row.is_hidden ? faEyeSlash : faEye}
           loading={loadingRows.includes(`${row.id}`)}
           color={`${row.is_hidden ? "red.7" : "green.7"}`}
@@ -143,7 +143,7 @@ export function ColumnActions({
         />
       )}
       <ActionWithTooltip
-        tooltip={useTranslateButtons("delete_tooltip")}
+        tooltip={translateButtons("delete_tooltip")}
         color={"red.7"}
         icon={faTrashCan}
         loading={loadingRows.includes(`${row.id}`)}

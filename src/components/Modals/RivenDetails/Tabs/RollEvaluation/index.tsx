@@ -1,6 +1,6 @@
 import { Box, Group, Text, Badge, Flex, Card, alpha, Image } from "@mantine/core";
 import { TauriTypes } from "$types";
-import { useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateModals } from "@hooks/translate.hook";
 import { LocalizedDynamicMessage } from "@components/Shared/LocalizedDynamicMessage";
 
 const colors = {
@@ -52,21 +52,21 @@ export type RollEvaluationTabProps = {
 export function RollEvaluationTab({ value }: RollEvaluationTabProps) {
   if (!value) return <></>;
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateModals(`riven_details.tabs.roll_evaluation.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateModals(`riven_details.tabs.roll_evaluation.${key}`, { ...context }, i18Key);
 
   return (
     <Box mt="lg">
       <Group justify="space-between" align="flex-start" mb="md">
         <Text size="lg" fw={600}>
-          {useTranslate("labels.best_attributes")}
+          {translate("labels.best_attributes")}
         </Text>
         <Group gap="xs">
           <Badge size="lg" color={colors.mandatory} c={"white"} variant="filled" tt="none">
-            {useTranslate("labels.mandatory")}
+            {translate("labels.mandatory")}
           </Badge>
           <Badge size="lg" color={colors.optional} c={"white"} variant="filled" tt="none">
-            {useTranslate("labels.optional")}
+            {translate("labels.optional")}
           </Badge>
         </Group>
       </Group>
@@ -102,7 +102,7 @@ export function RollEvaluationTab({ value }: RollEvaluationTabProps) {
         </Flex>
         <Card radius="md" bg={alpha("var(--mantine-color-red-9)", 0.35)}>
           <Text fw={700} mb="sm">
-            {useTranslate("labels.best_bad_attributes")}
+            {translate("labels.best_bad_attributes")}
           </Text>
           <Flex align="center" direction="column" gap={0} bg={alpha("var(--mantine-color-red-9)", 0.45)} p={"sm"} style={{ borderRadius: "5px" }}>
             {value.properties.roll_evaluation?.tolerated_negative_attributes.map((attr, idx) => RenderAttribute(idx, attr.label, attr.matches))}

@@ -1,6 +1,6 @@
 import { TauriTypes } from "$types";
 import { EditNotificationSetting } from "@components/Forms/EditNotificationSetting";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Tabs, Text } from "@mantine/core";
 import { UseFormReturnType } from "@mantine/form";
 import { useState } from "react";
@@ -12,7 +12,7 @@ export type NotificationsPanelProps = {
 export const NotificationsPanel = ({ form, onHideButtons }: NotificationsPanelProps) => {
   const [hideTab, setHideTab] = useState<boolean>(false);
   const t = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`settings.tabs.notifications.${key}`, { ...context }, i18Key);
+    translateForms(`settings.tabs.notifications.${key}`, { ...context }, i18Key);
   type NotificationKey = keyof TauriTypes.NotificationsSetting;
   const notificationValues = form.values.notifications;
 

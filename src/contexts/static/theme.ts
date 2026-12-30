@@ -82,7 +82,6 @@ export const camelToKebab = (str: string): string => {
  */
 export const generateCSSVariables = (other: Record<string, any>) => {
   const variables: Record<string, string> = {};
-  let cssRoot = "";
 
   Object.entries(other).forEach(([key, value]) => {
     // Skip non-object values and chartStyles
@@ -93,20 +92,13 @@ export const generateCSSVariables = (other: Record<string, any>) => {
     // Handle object values like userStatus, transactionType, etc.
     if (typeof value === "object" && value !== null) {
       Object.entries(value).forEach(([subKey, subValue]) => {
-        let varKey = `--qf-${kebabKey}-${subKey}`;
+        const varKey = `--qf-${kebabKey}-${subKey}`;
         variables[varKey] = String(subValue);
-        cssRoot += `[data-${kebabKey}="${subKey}"] {
-                      --color: var(${varKey});
-                    }`;
       });
     } else if (typeof value === "string") {
-      let varKey = `--qf-${kebabKey}`;
+      const varKey = `--qf-${kebabKey}`;
       variables[varKey] = String(value);
-      cssRoot += `[data-${kebabKey}] {
-                    --color: var(${varKey});
-                  }`;
     }
   });
-  // console.log(cssRoot);
   return variables;
 };

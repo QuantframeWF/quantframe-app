@@ -1,5 +1,5 @@
 import { TauriTypes } from "$types";
-import { useTranslateCommon, useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateCommon, translateForms } from "@hooks/translate.hook";
 import { Button, Container, Group, Tabs } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useLocalStorage } from "@mantine/hooks";
@@ -16,10 +16,10 @@ export type SettingsFormProps = {
 };
 
 export function SettingsForm({ onSubmit, value }: SettingsFormProps) {
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`settings.${key}`, { ...context }, i18Key);
-  const useTranslateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`tabs.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`settings.${key}`, { ...context }, i18Key);
+  const translateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`tabs.${key}`, { ...context }, i18Key);
 
   const form = useForm({
     initialValues: value,
@@ -43,27 +43,27 @@ export function SettingsForm({ onSubmit, value }: SettingsFormProps) {
 
   const tabs = [
     {
-      label: useTranslateTabs("general.title"),
+      label: translateTabs("general.title"),
       component: <GeneralPanel form={form} />,
       id: "general",
     },
     {
-      label: useTranslateTabs("live_scraper.title"),
+      label: translateTabs("live_scraper.title"),
       component: <LiveTradingPanel form={form} onHideButtons={(v) => setHideButtons(v)} />,
       id: "live_scraper",
     },
     {
-      label: useTranslateTabs("appearance.title"),
+      label: translateTabs("appearance.title"),
       component: <AppearancePanel form={form} onHideButtons={(v) => setHideButtons(v)} />,
       id: "appearance",
     },
     {
-      label: useTranslateTabs("notifications.title"),
+      label: translateTabs("notifications.title"),
       component: <NotificationsPanel form={form} onHideButtons={(v) => setHideButtons(v)} />,
       id: "notifications",
     },
     {
-      label: useTranslateTabs("advanced.title"),
+      label: translateTabs("advanced.title"),
       component: <AdvancedPanel form={form} />,
       id: "advanced",
     },
@@ -92,7 +92,7 @@ export function SettingsForm({ onSubmit, value }: SettingsFormProps) {
       </Tabs>
       <Group justify="flex-end" mt="md" display={showButtons ? "" : "none"}>
         <Button pos="absolute" bottom={10} right={10} onClick={() => onSubmit(form.values)} color="green">
-          {useTranslateCommon("buttons.save.label")}
+          {translateCommon("buttons.save.label")}
         </Button>
       </Group>
     </Container>

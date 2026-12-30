@@ -2,7 +2,7 @@ import { TauriTypes } from "$types";
 import api from "@api/index";
 import { TokenSearchSelect } from "@components/Forms/TokenSearchSelect";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { getPolarityIcon } from "@icons";
 import { Box, Button, Flex, Grid, Group, NumberInput, Select, SelectProps, Text } from "@mantine/core";
 import { useForm } from "@mantine/form";
@@ -28,12 +28,12 @@ export function CreateRiven({ value, onSubmit }: CreateRivenProps) {
   const [modNames, setModNames] = useState<string[]>([]);
 
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`create_riven.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateButton = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`create_riven.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateButton = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
 
   // Fetch data from rust side
   const { data: weapons } = useQuery({
@@ -63,7 +63,7 @@ export function CreateRiven({ value, onSubmit }: CreateRivenProps) {
       attributes: (value?: TauriTypes.StockRiven["attributes"]) => {
         if (!value || value.length === 0) return null;
         const hasZeroValue = value.some((item) => item && item.wfmUrl && item.wfmUrl !== "N/A" && item.value === 0);
-        if (hasZeroValue) return useTranslateFormFields("attribute.error");
+        if (hasZeroValue) return translateFormFields("attribute.error");
         return null;
       },
     },
@@ -94,7 +94,7 @@ export function CreateRiven({ value, onSubmit }: CreateRivenProps) {
     function generatePermutations(inputArray: string[]): string[][] {
       let currentIndex: string, swapIndex: number;
       const arrayLength = inputArray.length;
-      let permutations = [inputArray.slice()];
+      const permutations = [inputArray.slice()];
       const counters = new Array(arrayLength).fill(0);
 
       for (let index = 1; index < arrayLength; ) {
@@ -117,9 +117,9 @@ export function CreateRiven({ value, onSubmit }: CreateRivenProps) {
 
       return permutations;
     }
-    let selectedIds = generatePermutations(filteredArray.map((item) => item.wfmUrl));
+    const selectedIds = generatePermutations(filteredArray.map((item) => item.wfmUrl));
 
-    let modNames: string[] = [];
+    const modNames: string[] = [];
     selectedIds.forEach((item) => {
       if (2 === item.length) {
         modNames.push(`${rivenIds[item[0]].prefix}${rivenIds[item[1]].suffix.toLowerCase()}`);
@@ -168,10 +168,10 @@ export function CreateRiven({ value, onSubmit }: CreateRivenProps) {
                 selectFirstOptionOnChange
                 required
                 allowDeselect={false}
-                label={useTranslateFormFields("mod_name.label")}
+                label={translateFormFields("mod_name.label")}
                 value={form.values.mod_name}
                 onChange={(event) => form.setFieldValue("mod_name", event || "")}
-                error={form.errors.mod_name && useTranslateFormFields("mod_name.error")}
+                error={form.errors.mod_name && translateFormFields("mod_name.error")}
                 data={modNames}
               />
             </Group>
@@ -182,33 +182,33 @@ export function CreateRiven({ value, onSubmit }: CreateRivenProps) {
                 w={250}
                 max={16}
                 min={8}
-                label={useTranslateFormFields("mastery_rank.label")}
-                placeholder={useTranslateFormFields("mastery_rank.placeholder")}
+                label={translateFormFields("mastery_rank.label")}
+                placeholder={translateFormFields("mastery_rank.placeholder")}
                 value={form.values.mastery_rank}
                 onChange={(event) => form.setFieldValue("mastery_rank", Number(event))}
-                error={form.errors.mastery_rank && useTranslateFormFields("mastery_rank.error")}
+                error={form.errors.mastery_rank && translateFormFields("mastery_rank.error")}
                 radius="md"
               />
               <NumberInput
                 required
                 size="sm"
                 min={0}
-                label={useTranslateFormFields("re_rolls.label")}
-                placeholder={useTranslateFormFields("re_rolls.placeholder")}
+                label={translateFormFields("re_rolls.label")}
+                placeholder={translateFormFields("re_rolls.placeholder")}
                 value={form.values.re_rolls}
                 onChange={(event) => form.setFieldValue("re_rolls", Number(event))}
-                error={form.errors.re_rolls && useTranslateFormFields("re_rolls.error")}
+                error={form.errors.re_rolls && translateFormFields("re_rolls.error")}
                 radius="md"
               />
               <NumberInput
                 required
                 size="sm"
                 min={0}
-                label={useTranslateFormFields("bought.label")}
-                placeholder={useTranslateFormFields("bought.placeholder")}
+                label={translateFormFields("bought.label")}
+                placeholder={translateFormFields("bought.placeholder")}
                 value={form.values.bought || 0}
                 onChange={(event) => form.setFieldValue("bought", Number(event))}
-                error={form.errors.bought && useTranslateFormFields("bought.error")}
+                error={form.errors.bought && translateFormFields("bought.error")}
                 radius="md"
               />
               <NumberInput
@@ -216,11 +216,11 @@ export function CreateRiven({ value, onSubmit }: CreateRivenProps) {
                 size="sm"
                 max={8}
                 min={0}
-                label={useTranslateFormFields("rank.label")}
-                placeholder={useTranslateFormFields("rank.placeholder")}
+                label={translateFormFields("rank.label")}
+                placeholder={translateFormFields("rank.placeholder")}
                 value={form.values.sub_type?.rank || 0}
                 onChange={(event) => form.setFieldValue("sub_type.rank", Number(event))}
-                error={form.errors.rank && useTranslateFormFields("rank.error")}
+                error={form.errors.rank && translateFormFields("rank.error")}
                 radius="md"
               />
               <Select
@@ -228,7 +228,7 @@ export function CreateRiven({ value, onSubmit }: CreateRivenProps) {
                 size="sm"
                 w={350}
                 allowDeselect={false}
-                label={useTranslateFormFields("polarity.label")}
+                label={translateFormFields("polarity.label")}
                 value={form.values.polarity}
                 onChange={(event) => form.setFieldValue("polarity", event || "")}
                 leftSection={<FontAwesomeIcon icon={getPolarityIcon(form.values.polarity)} />}
@@ -251,7 +251,7 @@ export function CreateRiven({ value, onSubmit }: CreateRivenProps) {
           }}
         >
           <Button type="submit" variant="light" color="blue">
-            {useTranslateButton("submit.label")}
+            {translateButton("submit.label")}
           </Button>
         </Group>
       </form>

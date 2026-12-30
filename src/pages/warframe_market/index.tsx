@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Container, Tabs } from "@mantine/core";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { OrderPanel } from "./Tabs/Orders";
 import classes from "./WarframeMarket.module.css";
 import { AuctionPanel } from "./Tabs/Auctions";
@@ -9,17 +9,17 @@ import { useLocalStorage } from "@mantine/hooks";
 
 export default function WarframeMarketPage() {
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`warframe_market.${key}`, { ...context }, i18Key);
-  const useTranslateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => useTranslate(`tabs.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`warframe_market.${key}`, { ...context }, i18Key);
+  const translateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => translate(`tabs.${key}`, { ...context }, i18Key);
 
   const tabs = useMemo(() => [
     {
-      label: useTranslateTabs("orders.title"),
+      label: translateTabs("orders.title"),
       component: (isActive: boolean) => <OrderPanel isActive={isActive} />,
       id: "orders",
     },
-    { label: useTranslateTabs("auctions.title"), component: (isActive: boolean) => <AuctionPanel isActive={isActive} />, id: "auctions" },
+    { label: translateTabs("auctions.title"), component: (isActive: boolean) => <AuctionPanel isActive={isActive} />, id: "auctions" },
   ], []);
   const [activeTab, setActiveTab] = useLocalStorage<string>({
     key: "warframe_market.active_tab",

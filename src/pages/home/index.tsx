@@ -2,7 +2,7 @@ import { Container, Text, Divider, Grid, Group, Paper, ScrollArea, useMantineThe
 import api from "@api/index";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBoxOpen, faCalendarAlt, faMoneyBill } from "@fortawesome/free-solid-svg-icons";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { TextTranslate } from "@components/Shared/TextTranslate";
 import i18next from "i18next";
 import { TauriTypes } from "$types";
@@ -20,8 +20,8 @@ export default function HomePage() {
   const theme = useMantineTheme();
 
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => useTranslatePages(`home.${key}`, { ...context }, i18Key);
-  const useTranslateCards = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => useTranslate(`cards.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => translatePages(`home.${key}`, { ...context }, i18Key);
+  const translateCards = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => translate(`cards.${key}`, { ...context }, i18Key);
 
   const { data: summary, refetch: refetchSummary } = api.dashboard.summary();
   const handleRefresh = (_data: any) => {
@@ -36,11 +36,11 @@ export default function HomePage() {
           <StatsWithIcon
             count={summary?.total.total_profit || 0}
             color={theme.other.chartStyles.total.bgColor}
-            title={useTranslateCards("total.title")}
+            title={translateCards("total.title")}
             icon={<FontAwesomeIcon size="2x" icon={faMoneyBill} />}
             footer={
               <TextTranslate
-                i18nKey={useTranslateCards("total.footer")}
+                i18nKey={translateCards("total.footer")}
                 values={{
                   sales: summary?.total.sale_count || 0,
                   purchases: summary?.total.purchases_count || 0,
@@ -55,11 +55,11 @@ export default function HomePage() {
           <StatsWithIcon
             count={summary?.today.summary.total_profit || 0}
             color={theme.other.chartStyles.today.bgColor}
-            title={useTranslateCards("today.title")}
+            title={translateCards("today.title")}
             icon={<FontAwesomeIcon size="2x" icon={faCalendarAlt} />}
             footer={
               <TextTranslate
-                i18nKey={useTranslateCards("today.footer")}
+                i18nKey={translateCards("today.footer")}
                 values={{
                   sales: summary?.today.summary.sale_count || 0,
                   purchases: summary?.today.summary.purchases_count || 0,
@@ -74,11 +74,11 @@ export default function HomePage() {
           <StatsWithIcon
             count={summary?.best_seller.total_profit || 0}
             color={theme.other.chartStyles.lastDays.bgColor}
-            title={useTranslateCards("best_seller.title")}
+            title={translateCards("best_seller.title")}
             icon={<FontAwesomeIcon size="2x" icon={faBoxOpen} />}
             footer={
               <TextTranslate
-                i18nKey={useTranslateCards("best_seller.footer")}
+                i18nKey={translateCards("best_seller.footer")}
                 values={{
                   name: summary?.best_seller.properties.item_name || "",
                   sales: summary?.best_seller.sale_count || 0,
@@ -94,17 +94,17 @@ export default function HomePage() {
       <Grid>
         <Grid.Col span={4}>
           <BarCardChart
-            title={useTranslateCards("total.bar_chart.title")}
+            title={translateCards("total.bar_chart.title")}
             labels={i18next.t("months", { returnObjects: true }) as string[]}
             chartStyle={{ background: theme.other.chartStyles.total.bgColor, height: "200px" }}
             datasets={[
               {
-                label: useTranslateCards("total.bar_chart.datasets.this_year"),
+                label: translateCards("total.bar_chart.datasets.this_year"),
                 data: summary?.total.present_year.chart.values || [],
                 backgroundColor: theme.other.chartStyles.total.currentYearLineColor,
               },
               {
-                label: useTranslateCards("total.bar_chart.datasets.last_year"),
+                label: translateCards("total.bar_chart.datasets.last_year"),
                 data: summary?.total.last_year.chart.values || [],
                 backgroundColor: theme.other.chartStyles.total.lastYearLineColor,
               },
@@ -114,12 +114,12 @@ export default function HomePage() {
         </Grid.Col>
         <Grid.Col span={4}>
           <BarCardChart
-            title={useTranslateCards("today.bar_chart.title")}
+            title={translateCards("today.bar_chart.title")}
             labels={summary?.today.chart.labels || []}
             chartStyle={{ background: theme.other.chartStyles.today.bgColor, height: "200px" }}
             datasets={[
               {
-                label: useTranslateCards("today.bar_chart.datasets.profit"),
+                label: translateCards("today.bar_chart.datasets.profit"),
                 data: summary?.today.chart.values || [],
                 backgroundColor: theme.other.chartStyles.today.lineColor,
               },
@@ -129,12 +129,12 @@ export default function HomePage() {
         </Grid.Col>
         <Grid.Col span={4}>
           <BarCardChart
-            title={useTranslateCards("recent_days.bar_chart.title", { days: (summary?.recent_days.chart.labels.length || 1) - 1 || 0 })}
+            title={translateCards("recent_days.bar_chart.title", { days: (summary?.recent_days.chart.labels.length || 1) - 1 || 0 })}
             labels={summary?.recent_days.chart.labels || []}
             chartStyle={{ background: theme.other.chartStyles.lastDays.bgColor, height: "200px" }}
             datasets={[
               {
-                label: useTranslateCards("recent_days.bar_chart.datasets.profit"),
+                label: translateCards("recent_days.bar_chart.datasets.profit"),
                 data: summary?.recent_days.chart.values || [],
                 backgroundColor: theme.other.chartStyles.lastDays.lineColor,
               },
@@ -147,21 +147,21 @@ export default function HomePage() {
         <Grid.Col span={6}>
           <Paper>
             <Group p={10} justify="space-between">
-              <Text>{useTranslateCards("last_transaction.title")}</Text>
+              <Text>{translateCards("last_transaction.title")}</Text>
               <Group>
                 <ColorInfo
                   infoProps={{
                     "data-color-mode": "bg",
                     "data-transaction-type": "purchase",
                   }}
-                  text={useTranslateCards("last_transaction.info_box.purchase", { count: summary?.total.purchases_count || 0 })}
+                  text={translateCards("last_transaction.info_box.purchase", { count: summary?.total.purchases_count || 0 })}
                 />
                 <ColorInfo
                   infoProps={{
                     "data-color-mode": "bg",
                     "data-transaction-type": "sale",
                   }}
-                  text={useTranslateCards("last_transaction.info_box.sale", { count: summary?.total.sale_count || 0 })}
+                  text={translateCards("last_transaction.info_box.sale", { count: summary?.total.sale_count || 0 })}
                 />
               </Group>
             </Group>

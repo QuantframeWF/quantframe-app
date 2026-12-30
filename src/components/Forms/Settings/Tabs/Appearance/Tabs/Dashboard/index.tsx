@@ -4,7 +4,7 @@ import { SearchField } from "@components/Forms/SearchField";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { TooltipIcon } from "@components/Shared/TooltipIcon";
 import { faEdit, faTrashCan } from "@fortawesome/free-solid-svg-icons";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Box, Button, Divider, Group, Image, NumberInput, Stack, Text } from "@mantine/core";
 import { UseFormReturnType } from "@mantine/form";
 import { DataTable } from "mantine-datatable";
@@ -24,14 +24,14 @@ export type DashboardPanelProps = {
 export const DashboardPanel = ({ form, setHideTab, setHideButtons }: DashboardPanelProps) => {
   const [mode, setMode] = useState<Mode>(Mode.None);
   const [selectedCategory, setSelectedCategory] = useState<TauriTypes.SummaryCategorySetting | undefined>(undefined);
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`settings.tabs.appearance.dashboard.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateFormButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
-  const useTranslateDataGridBaseColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`datatable.columns.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`settings.tabs.appearance.dashboard.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateFormButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateDataGridBaseColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`datatable.columns.${key}`, { ...context }, i18Key);
 
   useEffect(() => {
     if (mode === Mode.None) {
@@ -49,26 +49,26 @@ export const DashboardPanel = ({ form, setHideTab, setHideButtons }: DashboardPa
         <Stack>
           <Group gap="xs" grow>
             <NumberInput
-              label={useTranslateFormFields("recent_days.label")}
+              label={translateFormFields("recent_days.label")}
               min={1}
               max={999}
-              placeholder={useTranslateFormFields("recent_days.placeholder")}
-              rightSection={<TooltipIcon label={useTranslateFormFields("recent_days.tooltip")} />}
+              placeholder={translateFormFields("recent_days.placeholder")}
+              rightSection={<TooltipIcon label={translateFormFields("recent_days.tooltip")} />}
               radius="md"
               {...form.getInputProps(getFieldPath("recent_days"))}
             />
             <NumberInput
-              label={useTranslateFormFields("recent_transactions.label")}
+              label={translateFormFields("recent_transactions.label")}
               min={1}
               max={999}
-              placeholder={useTranslateFormFields("recent_transactions.placeholder")}
-              rightSection={<TooltipIcon label={useTranslateFormFields("recent_transactions.tooltip")} />}
+              placeholder={translateFormFields("recent_transactions.placeholder")}
+              rightSection={<TooltipIcon label={translateFormFields("recent_transactions.tooltip")} />}
               radius="md"
               {...form.getInputProps(getFieldPath("recent_transactions"))}
             />
           </Group>
           <Divider />
-          <Button onClick={() => setMode(Mode.EditCategories)}>{useTranslateFormButtons("edit_categories")}</Button>
+          <Button onClick={() => setMode(Mode.EditCategories)}>{translateFormButtons("edit_categories")}</Button>
         </Stack>
       )}
       {mode === Mode.EditCategories && (
@@ -84,7 +84,7 @@ export const DashboardPanel = ({ form, setHideTab, setHideButtons }: DashboardPa
             columns={[
               {
                 accessor: "icon",
-                title: useTranslateDataGridBaseColumns("name"),
+                title: translateDataGridBaseColumns("name"),
                 width: 150,
                 render: (record) => (
                   <Group gap="xs" grow>
@@ -95,22 +95,22 @@ export const DashboardPanel = ({ form, setHideTab, setHideButtons }: DashboardPa
               },
               {
                 accessor: "tags",
-                title: useTranslateDataGridBaseColumns("tags"),
+                title: translateDataGridBaseColumns("tags"),
                 render: (record) => record.tags.join(", "),
               },
               {
                 accessor: "types",
-                title: useTranslateDataGridBaseColumns("types"),
+                title: translateDataGridBaseColumns("types"),
                 render: (record) => record.types.join(", "),
               },
               {
                 accessor: "actions",
-                title: useTranslateDataGridBaseColumns("actions.title"),
+                title: translateDataGridBaseColumns("actions.title"),
                 width: 100,
                 render: (record) => (
                   <Group gap={"sm"} justify="flex-end">
                     <ActionWithTooltip
-                      tooltip={useTranslateDataGridBaseColumns("actions.buttons.edit.tooltip")}
+                      tooltip={translateDataGridBaseColumns("actions.buttons.edit.tooltip")}
                       icon={faEdit}
                       actionProps={{ size: "sm" }}
                       iconProps={{ size: "xs" }}
@@ -121,7 +121,7 @@ export const DashboardPanel = ({ form, setHideTab, setHideButtons }: DashboardPa
                       }}
                     />
                     <ActionWithTooltip
-                      tooltip={useTranslateDataGridBaseColumns("actions.buttons.delete.tooltip")}
+                      tooltip={translateDataGridBaseColumns("actions.buttons.delete.tooltip")}
                       color={"red.7"}
                       icon={faTrashCan}
                       actionProps={{ size: "sm" }}
@@ -138,7 +138,7 @@ export const DashboardPanel = ({ form, setHideTab, setHideButtons }: DashboardPa
             ]}
           />
           <Button fullWidth mt="md" onClick={() => setMode(Mode.None)}>
-            {useTranslateFormButtons("back")}
+            {translateFormButtons("back")}
           </Button>
         </Box>
       )}
@@ -158,7 +158,7 @@ export const DashboardPanel = ({ form, setHideTab, setHideButtons }: DashboardPa
             }}
           />
           <Button fullWidth mt="md" onClick={() => setMode(Mode.EditCategories)}>
-            {useTranslateFormButtons("back")}
+            {translateFormButtons("back")}
           </Button>
         </Box>
       )}

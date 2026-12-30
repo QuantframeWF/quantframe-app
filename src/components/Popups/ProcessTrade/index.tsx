@@ -3,7 +3,7 @@ import { ItemName } from "@components/DataDisplay/ItemName";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { StatsWithSegments } from "@components/Shared/StatsWithSegments";
 import { faPlay, faTrash } from "@fortawesome/free-solid-svg-icons";
-import { useTranslateCommon, useTranslateEnums, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateCommon, translateEnums, translatePages } from "@hooks/translate.hook";
 import { Box, Button, Divider, Group, NumberInput, Table, Text } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { emit, listen } from "@tauri-apps/api/event";
@@ -57,13 +57,13 @@ export function ProcessTradePopup() {
   const [calculated_price, setCalculatedPrice] = useState<number>(0);
 
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`process_trade.${key}`, { ...context }, i18Key);
-  const useTranslateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`datatable.columns.${key}`, { ...context }, i18Key);
-  const useTranslateButton = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`buttons.${key}`, { ...context }, i18Key);
-  const useTranslateStats = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => useTranslate(`stats.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`process_trade.${key}`, { ...context }, i18Key);
+  const translateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`datatable.columns.${key}`, { ...context }, i18Key);
+  const translateButton = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`buttons.${key}`, { ...context }, i18Key);
+  const translateStats = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => translate(`stats.${key}`, { ...context }, i18Key);
 
   // Mutations
   const { createMutation } = useMutations({ refetchQueries: () => {}, setLoadingRows: () => {} });
@@ -85,7 +85,7 @@ export function ProcessTradePopup() {
   };
 
   const CreateItems = async () => {
-    let items = currentTradeForm.values?.items.map((item) => ({
+    const items = currentTradeForm.values?.items.map((item) => ({
       ...item,
       user_name: currentTradeForm.values?.playerName,
       wfm_url: item.properties?.wfm_url,
@@ -119,26 +119,26 @@ export function ProcessTradePopup() {
           columns={[
             {
               accessor: "playerName",
-              title: useTranslateDataGridColumns("user_name"),
+              title: translateDataGridColumns("user_name"),
             },
             {
               accessor: "platinum",
-              title: useTranslateDataGridColumns("platinum"),
+              title: translateDataGridColumns("platinum"),
               render: ({ platinum }) => <Text fw={600}>{platinum}</Text>,
             },
             {
               accessor: "tradeTime",
-              title: useTranslateDataGridColumns("date"),
+              title: translateDataGridColumns("date"),
               render: ({ tradeTime }) => <Text>{dayjs(tradeTime).format("DD.MM.YYYY HH:mm")}</Text>,
             },
             {
               accessor: "action",
-              title: useTranslateCommon("datatable_columns.actions.title"),
+              title: translateCommon("datatable_columns.actions.title"),
               width: "120px",
               render: (row) => (
                 <Group>
                   <ActionWithTooltip
-                    tooltip={useTranslateButton("process_trade_tooltip")}
+                    tooltip={translateButton("process_trade_tooltip")}
                     onClick={() => {
                       setCurrentStep(TradeProcessingStep.Validate);
                       currentTradeForm.setValues(row);
@@ -146,7 +146,7 @@ export function ProcessTradePopup() {
                     icon={faPlay}
                   />
                   <ActionWithTooltip
-                    tooltip={useTranslateButton("delete")}
+                    tooltip={translateButton("delete")}
                     color="red.7"
                     onClick={() => {
                       setTrades((prevTrades) => prevTrades.filter((trade) => trade.tradeTime !== row.tradeTime));
@@ -168,14 +168,14 @@ export function ProcessTradePopup() {
             orientation="vertical"
             segments={[
               {
-                label: useTranslateStats("user_name"),
+                label: translateStats("user_name"),
                 count: currentTradeForm.values.playerName,
                 color: "orange",
                 part: dayjs(currentTradeForm.values.tradeTime).format("DD.MM.YYYY HH:mm"),
               },
               {
-                label: useTranslateStats("trade_type"),
-                count: useTranslateEnums(`transaction_type.${currentTradeForm.values.type}`),
+                label: translateStats("trade_type"),
+                count: translateEnums(`transaction_type.${currentTradeForm.values.type}`),
                 color: `var(--qf-transaction-type-${currentTradeForm.values.type})`,
               },
             ]}
@@ -186,17 +186,17 @@ export function ProcessTradePopup() {
                 showPercent
                 segments={[
                   {
-                    label: useTranslateStats("trade_price"),
+                    label: translateStats("trade_price"),
                     count: currentTradeForm.values.platinum,
                     color: "var(--mantine-color-blue-filled)",
                   },
                   {
-                    label: useTranslateStats("price"),
+                    label: translateStats("price"),
                     count: calculated_price,
                     color: "var(--mantine-color-blue-filled)",
                   },
                   {
-                    label: useTranslateStats("difference"),
+                    label: translateStats("difference"),
                     count: calculated_price - currentTradeForm.values.platinum,
                     color: GetDifferenceColor(calculated_price - currentTradeForm.values.platinum),
                   },
@@ -208,11 +208,11 @@ export function ProcessTradePopup() {
           <Table>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>{useTranslateDataGridColumns("item_name")}</Table.Th>
-                <Table.Th display={ShowSubTypes ? "table-cell" : "none"}>{useTranslateDataGridColumns("sub_type")}</Table.Th>
-                <Table.Th>{useTranslateDataGridColumns("quantity")}</Table.Th>
-                <Table.Th>{useTranslateDataGridColumns("price")}</Table.Th>
-                <Table.Th>{useTranslateDataGridColumns("total")}</Table.Th>
+                <Table.Th>{translateDataGridColumns("item_name")}</Table.Th>
+                <Table.Th display={ShowSubTypes ? "table-cell" : "none"}>{translateDataGridColumns("sub_type")}</Table.Th>
+                <Table.Th>{translateDataGridColumns("quantity")}</Table.Th>
+                <Table.Th>{translateDataGridColumns("price")}</Table.Th>
+                <Table.Th>{translateDataGridColumns("total")}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -256,9 +256,9 @@ export function ProcessTradePopup() {
       )}
       {currentStep === TradeProcessingStep.Validate && (
         <Group justify="space-between" p={"md"}>
-          <Button onClick={() => setCurrentStep(TradeProcessingStep.View)}>{useTranslateButton("back_to_list")}</Button>
+          <Button onClick={() => setCurrentStep(TradeProcessingStep.View)}>{translateButton("back_to_list")}</Button>
 
-          <Button onClick={() => CreateItems()}>{useTranslateButton("confirm_trade")}</Button>
+          <Button onClick={() => CreateItems()}>{translateButton("confirm_trade")}</Button>
         </Group>
       )}
     </Box>

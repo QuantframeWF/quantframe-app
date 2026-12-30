@@ -1,5 +1,5 @@
 import { TauriTypes } from "$types";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Tabs } from "@mantine/core";
 import { UseFormReturnType } from "@mantine/form";
 import { useState } from "react";
@@ -13,22 +13,22 @@ export type AdvancedPanelProps = {
 
 export const AdvancedPanel = ({ form }: AdvancedPanelProps) => {
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`settings.tabs.advanced.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`settings.tabs.advanced.${key}`, { ...context }, i18Key);
 
   const tabs = [
     {
-      label: useTranslateForm("http_server.title"),
+      label: translateForm("http_server.title"),
       component: <HttpServerPanel form={form} />,
       id: "http_server",
     },
     {
-      label: useTranslateForm("log.title"),
+      label: translateForm("log.title"),
       component: <LogPanel form={form} />,
       id: "log",
     },
     {
-      label: useTranslateForm("wf_inventory.title"),
+      label: translateForm("wf_inventory.title"),
       component: <WFInventoryPanel form={form} />,
       id: "wf_inventory",
     },

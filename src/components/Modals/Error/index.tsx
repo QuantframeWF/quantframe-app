@@ -1,4 +1,4 @@
-import { useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateModals } from "@hooks/translate.hook";
 import { Text, Alert, Box, Button } from "@mantine/core";
 import { ResponseError, TauriTypes } from "$types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -12,7 +12,7 @@ export interface ErrorModalProps {
 }
 
 export function ErrorModal({ error, app_info }: ErrorModalProps) {
-  const useTranslateModal = (key: string, ctx?: Record<string, any>, raw?: boolean) => useTranslateModals(`app_error.${key}`, ctx, raw);
+  const translateModal = (key: string, ctx?: Record<string, any>, raw?: boolean) => translateModals(`app_error.${key}`, ctx, raw);
 
   const mutateExportLogs = api.log.export_logs();
   return (
@@ -20,26 +20,26 @@ export function ErrorModal({ error, app_info }: ErrorModalProps) {
       <Alert
         color="red"
         autoContrast
-        title={useTranslateModal("title", { component: error?.component })}
+        title={translateModal("title", { component: error?.component })}
         icon={<FontAwesomeIcon icon={faExclamationTriangle} />}
       >
         {app_info?.version && (
           <TextTranslate
             size="md"
             color="white"
-            i18nKey={useTranslateModal("version", undefined, true)}
+            i18nKey={translateModal("version", undefined, true)}
             values={{ version: app_info?.version || "0.0.0" }}
           />
         )}
-        <TextTranslate size="md" color="white" i18nKey={useTranslateModal("cause", undefined, true)} values={{ cause: error?.cause || "Unknown" }} />
+        <TextTranslate size="md" color="white" i18nKey={translateModal("cause", undefined, true)} values={{ cause: error?.cause || "Unknown" }} />
         <TextTranslate
           size="md"
           color="white"
-          i18nKey={useTranslateModal("message", undefined, true)}
+          i18nKey={translateModal("message", undefined, true)}
           values={{ message: error?.message || "No message provided" }}
         />
-        <TextTranslate color="white" i18nKey={useTranslateModal("location", undefined, true)} values={{ location: error?.location || "Unknown" }} />
-        <Text>{useTranslateModal("footer", {})}</Text>
+        <TextTranslate color="white" i18nKey={translateModal("location", undefined, true)} values={{ location: error?.location || "Unknown" }} />
+        <Text>{translateModal("footer", {})}</Text>
       </Alert>
       <Button
         mt={16}
@@ -48,7 +48,7 @@ export function ErrorModal({ error, app_info }: ErrorModalProps) {
           mutateExportLogs.mutate();
         }}
       >
-        {useTranslateModal("export_log")}
+        {translateModal("export_log")}
       </Button>
     </Box>
   );

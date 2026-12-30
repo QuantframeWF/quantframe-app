@@ -1,6 +1,6 @@
 import { modals } from "@mantine/modals";
 import { TauriTypes } from "$types";
-import { useTranslateCommon } from "@hooks/useTranslate.hook";
+import { translateCommon } from "@hooks/translate.hook";
 
 interface ModalHooks {
   createMutation: {
@@ -12,12 +12,12 @@ export const useModals = ({ createMutation }: ModalHooks) => {
   const OpenBoughtModal = (order: TauriTypes.CreateStockRiven) => {
     modals.openContextModal({
       modal: "prompt",
-      title: useTranslateCommon("prompts.bought_manual.title"),
+      title: translateCommon("prompts.bought_manual.title"),
       innerProps: {
         fields: [
           {
             name: "bought",
-            label: useTranslateCommon("prompts.bought_manual.fields.bought.label"),
+            label: translateCommon("prompts.bought_manual.fields.bought.label"),
             attributes: {
               min: 0,
             },

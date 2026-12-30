@@ -8,7 +8,7 @@ import { Loading } from "@components/Shared/Loading";
 import { PatreonOverlay } from "@components/Shared/PatreonOverlay";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
-import { useTranslateCommon, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateCommon, translatePages } from "@hooks/translate.hook";
 import { Box, Group, MultiSelect, NumberFormatter, Paper, SimpleGrid } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useQuery } from "@tanstack/react-query";
@@ -29,14 +29,14 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
   });
 
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`trading_analytics.${key}`, { ...context }, i18Key);
-  const useTranslateTabItem = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`tabs.syndicate.${key}`, { ...context }, i18Key);
-  const useTranslateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabItem(`fields.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`trading_analytics.${key}`, { ...context }, i18Key);
+  const translateTabItem = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`tabs.syndicate.${key}`, { ...context }, i18Key);
+  const translateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabItem(`fields.${key}`, { ...context }, i18Key);
 
   // States
   const [filterOpened, setFilterOpened] = useState<boolean>(false);
@@ -77,7 +77,7 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
         rightSection={
           <Group gap={3}>
             <ActionWithTooltip
-              tooltip={useTranslateTabItem("export_json_tooltip")}
+              tooltip={translateTabItem("export_json_tooltip")}
               icon={faDownload}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm", disabled: !canExport || IsLoading() }}
@@ -91,14 +91,14 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
               <MultiSelect
                 searchable
                 limit={5}
-                label={useTranslateFormFields("syndicate.label")}
+                label={translateFormFields("syndicate.label")}
                 data={data?.filter((item) => item.canSelect).map((item) => ({ label: item.name, value: item.uniqueName })) ?? []}
                 value={queryData.values.syndicates || []}
                 onChange={(value) => queryData.setFieldValue("syndicates", value)}
                 clearable
               />
               <MinMax
-                label={useTranslateTabItem("volume_label")}
+                label={translateTabItem("volume_label")}
                 value={{ min: queryData.values.volume_gt, max: queryData.values.volume_lt }}
                 onChange={(value) => {
                   queryData.setFieldValue("volume_gt", value?.min);
@@ -136,7 +136,7 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
         columns={[
           {
             accessor: "name",
-            title: useTranslateCommon("item_name.title"),
+            title: translateCommon("item_name.title"),
             sortable: true,
             width: 250,
             render: (row) => <ItemName color="gray.4" size="md" value={row} />,
@@ -144,30 +144,30 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
           {
             accessor: "syndicate",
             sortable: true,
-            title: useTranslateDataGridColumns("syndicate"),
+            title: translateDataGridColumns("syndicate"),
           },
           {
             accessor: "standingCost",
             sortable: true,
-            title: useTranslateDataGridColumns("standing_cost"),
+            title: translateDataGridColumns("standing_cost"),
             render: ({ standingCost }) => <NumberFormatter decimalScale={2} value={standingCost} />,
           },
           {
             accessor: "volume",
             sortable: true,
-            title: useTranslateDataGridColumns("volume"),
+            title: translateDataGridColumns("volume"),
             render: ({ volume }) => <NumberFormatter decimalScale={2} value={volume} />,
           },
           {
             accessor: "minPrice",
             sortable: true,
-            title: useTranslateDataGridColumns("min_price"),
+            title: translateDataGridColumns("min_price"),
             render: ({ minPrice }) => <NumberFormatter decimalScale={2} value={minPrice} />,
           },
           {
             accessor: "maxPrice",
             sortable: true,
-            title: useTranslateDataGridColumns("max_price"),
+            title: translateDataGridColumns("max_price"),
             render: ({ maxPrice }) => <NumberFormatter decimalScale={2} value={maxPrice} />,
           },
         ]}

@@ -11,7 +11,7 @@ import { faCalculator, faChartLine, faCoins, faDownload, faList, faTrash } from 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
-import { useTranslateEnums, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateEnums, translatePages } from "@hooks/translate.hook";
 import { Box, Grid, Group, Paper, SegmentedControl, Table, Title } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { useLocalStorage } from "@mantine/hooks";
@@ -28,6 +28,7 @@ interface TransactionPanelProps {
 }
 
 export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
+  const hasAlert = useHasAlert();
   // States For DataGrid
   const [queryData, setQueryData] = useLocalStorage<TauriTypes.TransactionControllerGetListParams>({
     key: "transaction_query_key",
@@ -36,24 +37,24 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
   });
 
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`trading_analytics.${key}`, { ...context }, i18Key);
-  const useTranslateTabItem = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`tabs.transaction.${key}`, { ...context }, i18Key);
-  const useTranslateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
-  const useTranslateTransactionType = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateEnums(`transaction_type.${key}`, { ...context }, i18Key);
-  const useTranslateTransactionItemType = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateEnums(`item_type.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabItem(`buttons.${key}`, { ...context }, i18Key);
-  const useTranslateView = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabItem(`view.${key}`, { ...context }, i18Key);
-  const useTranslateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`prompts.${key}`, { ...context }, i18Key);
-  const useTranslatePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabItem(`prompts.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`trading_analytics.${key}`, { ...context }, i18Key);
+  const translateTabItem = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`tabs.transaction.${key}`, { ...context }, i18Key);
+  const translateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
+  const translateTransactionType = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateEnums(`transaction_type.${key}`, { ...context }, i18Key);
+  const translateTransactionItemType = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateEnums(`item_type.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabItem(`buttons.${key}`, { ...context }, i18Key);
+  const translateView = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabItem(`view.${key}`, { ...context }, i18Key);
+  const translateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`prompts.${key}`, { ...context }, i18Key);
+  const translatePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabItem(`prompts.${key}`, { ...context }, i18Key);
 
   // States
   const [loadingRows, setLoadingRows] = useState<string[]>([]);
@@ -116,8 +117,8 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
     setLoadingRows,
     updateMutation,
     deleteMultipleMutation,
-    useTranslateBasePrompt,
-    useTranslatePrompt,
+    translateBasePrompt,
+    translatePrompt,
   });
 
   useEffect(() => {
@@ -151,15 +152,15 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
               <SelectItemTags value={queryData.tags || []} onChange={(value) => setQueryData((prev) => ({ ...prev, tags: value }))} />
               <DatePickerInput
                 clearable
-                label={useTranslateTabItem("date_range_label")}
-                description={useTranslateTabItem("date_range_description")}
-                placeholder={useTranslateTabItem("date_range_placeholder")}
+                label={translateTabItem("date_range_label")}
+                description={translateTabItem("date_range_description")}
+                placeholder={translateTabItem("date_range_placeholder")}
                 w={200}
                 type="range"
                 valueFormat="YYYY MMM DD"
                 value={[queryData.from_date ? new Date(queryData.from_date) : null, queryData.to_date ? new Date(queryData.to_date) : null]}
                 onChange={(value) => {
-                  let [start, end] = value || [undefined, undefined];
+                  const [start, end] = value || [undefined, undefined];
                   setQueryData((prev) => ({ ...prev, from_date: start || undefined, to_date: end || undefined }));
                 }}
               />
@@ -170,14 +171,14 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
         rightSection={
           <Group gap={3}>
             <ActionWithTooltip
-              tooltip={useTranslateButtons("export_transactions_tooltip")}
+              tooltip={translateButtons("export_transactions_tooltip")}
               icon={faDownload}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm", disabled: !canExport }}
               onClick={() => exportMutation.mutate(queryData)}
             />
             <ActionWithTooltip
-              tooltip={useTranslateButtons("show_financial_report_tooltip")}
+              tooltip={translateButtons("show_financial_report_tooltip")}
               color={showReport ? "blue" : "gray"}
               icon={faCoins}
               iconProps={{ size: "xs" }}
@@ -185,14 +186,14 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
               onClick={() => setShowReport((prev) => !prev)}
             />
             <ActionWithTooltip
-              tooltip={useTranslateButtons("calculate_tax_tooltip")}
+              tooltip={translateButtons("calculate_tax_tooltip")}
               icon={faCalculator}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm" }}
               onClick={() => calculateTaxMutation.mutate(undefined)}
             />
             <ActionWithTooltip
-              tooltip={useTranslateButtons("delete_all_tooltip", { count: selectedRecords.length })}
+              tooltip={translateButtons("delete_all_tooltip", { count: selectedRecords.length })}
               color={"red.7"}
               icon={faTrash}
               iconProps={{ size: "xs" }}
@@ -218,8 +219,8 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
                     "data-color-mode": "bg",
                     "data-transaction-type": status,
                   }}
-                  text={useTranslateTransactionType(`${status}`)}
-                  tooltip={useTranslateTransactionType(`details.${status}`)}
+                  text={translateTransactionType(`${status}`)}
+                  tooltip={translateTransactionType(`details.${status}`)}
                 />
               ))}
             </Group>
@@ -235,7 +236,7 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
                     label: (
                       <Group gap={6} wrap="nowrap">
                         <FontAwesomeIcon icon={faList} />
-                        <span>{useTranslateView("list")}</span>
+                        <span>{translateView("list")}</span>
                       </Group>
                     ),
                   },
@@ -244,7 +245,7 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
                     label: (
                       <Group gap={6} wrap="nowrap">
                         <FontAwesomeIcon icon={faChartLine} />
-                        <span>{useTranslateView("chart")}</span>
+                        <span>{translateView("chart")}</span>
                       </Group>
                     ),
                   },
@@ -261,8 +262,8 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
                     "data-color-mode": "bg",
                     "data-item-type": type,
                   }}
-                  text={useTranslateTransactionItemType(`${type}`)}
-                  tooltip={useTranslateTransactionItemType(`details.${type}`)}
+                  text={translateTransactionItemType(`${type}`)}
+                  tooltip={translateTransactionItemType(`details.${type}`)}
                 />
               ))}
             </Group>
@@ -311,13 +312,13 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
             </Grid.Col>
             <Grid.Col span={3}>
               <Title order={4} mb={"sm"}>
-                {useTranslateTabItem("titles.most_purchased_items")}
+                {translateTabItem("titles.most_purchased_items")}
               </Title>
               <Table>
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>{useTranslateTabItem("table_headers.item_name")}</Table.Th>
-                    <Table.Th>{useTranslateTabItem("table_headers.quantity")}</Table.Th>
+                    <Table.Th>{translateTabItem("table_headers.item_name")}</Table.Th>
+                    <Table.Th>{translateTabItem("table_headers.quantity")}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -332,13 +333,13 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
             </Grid.Col>
             <Grid.Col span={3}>
               <Title order={4} mb={"sm"}>
-                {useTranslateTabItem("titles.most_sold_items")}
+                {translateTabItem("titles.most_sold_items")}
               </Title>
               <Table>
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>{useTranslateTabItem("table_headers.item_name")}</Table.Th>
-                    <Table.Th>{useTranslateTabItem("table_headers.quantity")}</Table.Th>
+                    <Table.Th>{translateTabItem("table_headers.item_name")}</Table.Th>
+                    <Table.Th>{translateTabItem("table_headers.quantity")}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -353,7 +354,7 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
             </Grid.Col>
           </Grid>
           <DataTable
-            className={`${classes.databaseTradingPartners} ${useHasAlert() ? classes.alert : ""} ${filterOpened ? classes.filterOpened : ""}`}
+            className={`${classes.databaseTradingPartners} ${hasAlert ? classes.alert : ""} ${filterOpened ? classes.filterOpened : ""}`}
             mt={"md"}
             striped
             fetching={paginationQuery.isFetching || calculateTaxMutation.isPending}
@@ -363,28 +364,28 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
             columns={[
               {
                 accessor: "user_name",
-                title: useTranslateDataGridColumns("user_name"),
+                title: translateDataGridColumns("user_name"),
                 render: ({ properties }) => properties.user,
               },
               {
                 accessor: "sale_count",
-                title: useTranslateDataGridColumns("sale_count"),
+                title: translateDataGridColumns("sale_count"),
               },
               {
                 accessor: "revenue",
-                title: useTranslateDataGridColumns("revenue"),
+                title: translateDataGridColumns("revenue"),
               },
               {
                 accessor: "purchases_count",
-                title: useTranslateDataGridColumns("purchases_count"),
+                title: translateDataGridColumns("purchases_count"),
               },
               {
                 accessor: "expenses",
-                title: useTranslateDataGridColumns("expenses"),
+                title: translateDataGridColumns("expenses"),
               },
               {
                 accessor: "total_transactions",
-                title: useTranslateDataGridColumns("total_transactions"),
+                title: translateDataGridColumns("total_transactions"),
               },
             ]}
           />

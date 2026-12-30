@@ -1,6 +1,6 @@
 import { Box, Grid, Group, NumberFormatter, Paper, Select, Table, Text, Title, useMantineTheme } from "@mantine/core";
 import { TauriTypes } from "$types";
-import { useTranslateEnums, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateEnums, translatePages } from "@hooks/translate.hook";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { useEffect, useState } from "react";
 import { ApplyFilter, ComplexFilter, Operator, OperatorType } from "@utils/filter.helper";
@@ -53,17 +53,17 @@ export const TradePanel = ({ value }: TradePanelProps) => {
   );
 
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`trading_analytics.tabs.wfgdpr.trade.${key}`, { ...context }, i18Key);
-  const useTranslateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`columns.${key}`, { ...context }, i18Key);
-  const useTranslateTransactionType = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateEnums(`transaction_type.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`buttons.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`trading_analytics.tabs.wfgdpr.trade.${key}`, { ...context }, i18Key);
+  const translateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`columns.${key}`, { ...context }, i18Key);
+  const translateTransactionType = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateEnums(`transaction_type.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`buttons.${key}`, { ...context }, i18Key);
 
   const GenerateFilter = (): ComplexFilter => {
-    let filter: ComplexFilter = { AND: [], OR: [] };
+    const filter: ComplexFilter = { AND: [], OR: [] };
     if (queryData.type) filter.AND?.push({ type: { [Operator.EQUALS]: queryData.type } });
     if (queryData.query) filter.OR?.push({ "properties.names": { isCaseSensitive: false, [Operator.MATCHES]: queryData.query } });
     if (queryData.tags && queryData.tags.length > 0)
@@ -73,8 +73,8 @@ export const TradePanel = ({ value }: TradePanelProps) => {
 
   useEffect(() => {
     if (!showReport) return;
-    let filteredTrades = ApplyFilter(value?.trades || [], GenerateFilter());
-    let report = GenerateReport(filteredTrades, settings?.summary_settings);
+    const filteredTrades = ApplyFilter(value?.trades || [], GenerateFilter());
+    const report = GenerateReport(filteredTrades, settings?.summary_settings);
     setFinancialReport(report);
     setFinancialReportYears(GenerateYearlyReport(filteredTrades));
   }, [showReport]);
@@ -91,7 +91,7 @@ export const TradePanel = ({ value }: TradePanelProps) => {
         rightSection={
           <Group gap={3}>
             <ActionWithTooltip
-              tooltip={useTranslateButtons("show_financial_report_tooltip")}
+              tooltip={translateButtons("show_financial_report_tooltip")}
               color={showReport ? "blue" : "gray"}
               icon={faCoins}
               iconProps={{ size: "xs" }}
@@ -120,8 +120,8 @@ export const TradePanel = ({ value }: TradePanelProps) => {
                       "data-color-mode": "bg",
                       "data-transaction-type": status,
                     }}
-                    text={useTranslateTransactionType(`${status}`)}
-                    tooltip={useTranslateTransactionType(`details.${status}`)}
+                    text={translateTransactionType(`${status}`)}
+                    tooltip={translateTransactionType(`details.${status}`)}
                   />
                 ),
               )}
@@ -141,7 +141,7 @@ export const TradePanel = ({ value }: TradePanelProps) => {
         columns={[
           {
             accessor: "created_at",
-            title: useTranslateDataGridColumns("created_at"),
+            title: translateDataGridColumns("created_at"),
             sortable: true,
             render: ({ tradeTime }) => {
               return <Text>{dayjs(tradeTime).format("DD.MM.YYYY HH:mm")}</Text>;
@@ -149,19 +149,19 @@ export const TradePanel = ({ value }: TradePanelProps) => {
           },
           {
             accessor: "offered_items",
-            title: useTranslateDataGridColumns("offered_items"),
+            title: translateDataGridColumns("offered_items"),
             sortable: true,
             render: ({ offeredItems }) => <Text>{offeredItems.length}</Text>,
           },
           {
             accessor: "received_items",
-            title: useTranslateDataGridColumns("received_items"),
+            title: translateDataGridColumns("received_items"),
             sortable: true,
             render: ({ receivedItems }) => <Text>{receivedItems.length}</Text>,
           },
           {
             accessor: "credits",
-            title: useTranslateDataGridColumns("credits"),
+            title: translateDataGridColumns("credits"),
             sortable: true,
             render: ({ credits }) => <NumberFormatter value={credits} thousandSeparator="," thousandsGroupStyle="thousand" />,
           },
@@ -181,13 +181,13 @@ export const TradePanel = ({ value }: TradePanelProps) => {
           <Grid mt={3}>
             <Grid.Col span={3}>
               <Title order={4} mb={"sm"}>
-                {useTranslate("titles.most_purchased_items")}
+                {translate("titles.most_purchased_items")}
               </Title>
               <Table>
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>{useTranslate("table_headers.item_name")}</Table.Th>
-                    <Table.Th>{useTranslate("table_headers.quantity")}</Table.Th>
+                    <Table.Th>{translate("table_headers.item_name")}</Table.Th>
+                    <Table.Th>{translate("table_headers.quantity")}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -202,13 +202,13 @@ export const TradePanel = ({ value }: TradePanelProps) => {
             </Grid.Col>
             <Grid.Col span={3}>
               <Title order={4} mb={"sm"}>
-                {useTranslate("titles.most_sold_items")}
+                {translate("titles.most_sold_items")}
               </Title>
               <Table>
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>{useTranslate("table_headers.item_name")}</Table.Th>
-                    <Table.Th>{useTranslate("table_headers.quantity")}</Table.Th>
+                    <Table.Th>{translate("table_headers.item_name")}</Table.Th>
+                    <Table.Th>{translate("table_headers.quantity")}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -223,24 +223,24 @@ export const TradePanel = ({ value }: TradePanelProps) => {
             </Grid.Col>
             <Grid.Col span={6}>
               <BarCardChart
-                title={useTranslate("yearly_trade_overview.title", { year: reportYear })}
+                title={translate("yearly_trade_overview.title", { year: reportYear })}
                 boxHeight={400}
                 showDatasetLabels
                 labels={i18next.t("months", { returnObjects: true }) as string[]}
                 chartStyle={{ background: theme.colors.dark[7], height: "200px" }}
                 datasets={[
                   {
-                    label: useTranslate("yearly_trade_overview.total_trades"),
+                    label: translate("yearly_trade_overview.total_trades"),
                     data: financialReportYears[reportYear]?.total_trades || [],
                     backgroundColor: theme.other.transactionType.trade,
                   },
                   {
-                    label: useTranslate("yearly_trade_overview.total_purchases"),
+                    label: translate("yearly_trade_overview.total_purchases"),
                     data: financialReportYears[reportYear]?.total_purchases || [],
                     backgroundColor: theme.other.transactionType.purchase,
                   },
                   {
-                    label: useTranslate("yearly_trade_overview.total_sales"),
+                    label: translate("yearly_trade_overview.total_sales"),
                     data: financialReportYears[reportYear]?.total_sales || [],
                     backgroundColor: theme.other.transactionType.sale,
                   },

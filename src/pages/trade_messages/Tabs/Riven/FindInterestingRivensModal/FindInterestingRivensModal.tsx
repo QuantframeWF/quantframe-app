@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import dayjs from "dayjs";
 import { Round } from "@utils/helper";
 import { DataTable } from "mantine-datatable";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { HasPermission } from "@api/index";
 import { PatreonOverlay } from "@components/Shared/PatreonOverlay";
 export interface FindInterestingRivensModalProps {
@@ -33,12 +33,12 @@ export function FindInterestingRivensModal({ date, rivens, onSubmit }: FindInter
     onValuesChange: () => UpdateFilteredRivens(),
   });
 
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`trade_messages.tabs.riven.modals.find_interesting_rivens.${key}`, { ...context }, i18Key);
-  const useTranslateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateTitle = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`titles.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`trade_messages.tabs.riven.modals.find_interesting_rivens.${key}`, { ...context }, i18Key);
+  const translateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`fields.${key}`, { ...context }, i18Key);
+  const translateTitle = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`titles.${key}`, { ...context }, i18Key);
   const exportSettingsForm = useForm({
     initialValues: {
       overrideExistingPrices: true,
@@ -71,43 +71,43 @@ export function FindInterestingRivensModal({ date, rivens, onSubmit }: FindInter
   return (
     <Box pos={"relative"}>
       <PatreonOverlay permission={TauriTypes.PermissionsFlags.FIND_INTERESTING_RIVENS} tier="T2+" />
-      <Title order={4}>{useTranslate("title", { date: dayjs(date).format("YYYY-MM-DD HH:mm:ss") })}</Title>
+      <Title order={4}>{translate("title", { date: dayjs(date).format("YYYY-MM-DD HH:mm:ss") })}</Title>
       <Grid>
         <Grid.Col span={4}>
           <Card withBorder mt="md" p="sm">
-            <Title order={4}>{useTranslateTitle("filtered")}</Title>
+            <Title order={4}>{translateTitle("filtered")}</Title>
             <Group grow>
-              <NumberInput disabled={!canUse} min={0} label={useTranslateFields("min_price_label")} {...filterForm.getInputProps("minPrice")} />
-              <NumberInput disabled={!canUse} min={0} label={useTranslateFields("min_volume_label")} {...filterForm.getInputProps("minVolume")} />
+              <NumberInput disabled={!canUse} min={0} label={translateFields("min_price_label")} {...filterForm.getInputProps("minPrice")} />
+              <NumberInput disabled={!canUse} min={0} label={translateFields("min_volume_label")} {...filterForm.getInputProps("minVolume")} />
             </Group>
           </Card>
           <Divider my="md" />
           <Card withBorder mt="md" p="sm">
-            <Title order={4}>{useTranslateTitle("discount_settings")}</Title>
+            <Title order={4}>{translateTitle("discount_settings")}</Title>
             <Group grow>
               <NumberInput
                 min={0}
                 max={100}
-                label={useTranslateFields("discount_percentage_label")}
+                label={translateFields("discount_percentage_label")}
                 {...filterForm.getInputProps("discountPercentage")}
               />
               <NumberInput
                 disabled={!canUse}
                 min={1}
-                label={useTranslateFields("round_to_nearest_label")}
+                label={translateFields("round_to_nearest_label")}
                 {...filterForm.getInputProps("roundToNearest")}
               />
             </Group>
           </Card>
           <Card withBorder mt="md" p="sm">
-            <Title order={4}>{useTranslateTitle("export_settings")}</Title>
+            <Title order={4}>{translateTitle("export_settings")}</Title>
             <Group grow mt={"md"}>
               <Checkbox
-                label={useTranslateFields("override_existing_prices_label")}
+                label={translateFields("override_existing_prices_label")}
                 {...exportSettingsForm.getInputProps("overrideExistingPrices", { type: "checkbox" })}
               />
             </Group>
-            <TagsInput disabled={!canUse} label={useTranslateFields("tags_label")} {...exportSettingsForm.getInputProps("tags")} />
+            <TagsInput disabled={!canUse} label={translateFields("tags_label")} {...exportSettingsForm.getInputProps("tags")} />
             <Divider my="md" />
             <Button
               fullWidth
@@ -118,7 +118,7 @@ export function FindInterestingRivensModal({ date, rivens, onSubmit }: FindInter
                 onSubmit({ ...exportSettingsForm.values, rivens: filteredRivens });
               }}
             >
-              {useTranslate("buttons.export_to_trade_messages")}
+              {translate("buttons.export_to_trade_messages")}
             </Button>
           </Card>
         </Grid.Col>
@@ -129,11 +129,11 @@ export function FindInterestingRivensModal({ date, rivens, onSubmit }: FindInter
             striped
             highlightOnHover
             columns={[
-              { accessor: "name", title: useTranslate("datatable_columns.name") },
-              { accessor: "min_price", title: useTranslate("datatable_columns.min_price") },
-              { accessor: "discount_price", title: useTranslate("datatable_columns.discount_price") },
-              { accessor: "potential_profit", title: useTranslate("datatable_columns.potential_profit") },
-              { accessor: "volume", title: useTranslate("datatable_columns.volume") },
+              { accessor: "name", title: translate("datatable_columns.name") },
+              { accessor: "min_price", title: translate("datatable_columns.min_price") },
+              { accessor: "discount_price", title: translate("datatable_columns.discount_price") },
+              { accessor: "potential_profit", title: translate("datatable_columns.potential_profit") },
+              { accessor: "volume", title: translate("datatable_columns.volume") },
             ]}
             records={filteredRivens}
           />

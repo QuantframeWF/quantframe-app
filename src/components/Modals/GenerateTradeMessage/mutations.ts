@@ -1,11 +1,11 @@
 import { TauriTypes } from "$types";
 import api from "@api/index";
-import { createGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
+import { useGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
 
 export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) => {
   const hooks = { refetchQueries, setLoadingRows };
 
-  const createMutation = createGenericMutation(
+  const createMutation = useGenericMutation(
     {
       mutationFn: async (data: { settings: TauriTypes.Settings; template: TauriTypes.SaveTemplateSetting }) => {
         const { settings, template } = data;
@@ -27,7 +27,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks
   );
 
-  const deleteMutation = createGenericMutation(
+  const deleteMutation = useGenericMutation(
     {
       mutationFn: async (data: { settings: TauriTypes.Settings; name: string }) => {
         const { settings, name } = data;

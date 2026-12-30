@@ -1,6 +1,6 @@
 import { QuantframeApiTypes, TauriTypes } from "$types";
 import { PatreonOverlay } from "@components/Shared/PatreonOverlay";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { Box, Grid, Group, Paper, Select, useMantineTheme } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
@@ -28,12 +28,12 @@ export const UserPanel = ({ isActive }: UserPanelProps = {}) => {
     },
   });
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`trading_analytics.${key}`, { ...context }, i18Key);
-  const useTranslateTabUser = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`tabs.user.${key}`, { ...context }, i18Key);
-  const useTranslateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabUser(`fields.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`trading_analytics.${key}`, { ...context }, i18Key);
+  const translateTabUser = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`tabs.user.${key}`, { ...context }, i18Key);
+  const translateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabUser(`fields.${key}`, { ...context }, i18Key);
   // States
   const [dates, setDates] = useState<[string | null, string | null]>([null, null]);
 
@@ -109,12 +109,12 @@ export const UserPanel = ({ isActive }: UserPanelProps = {}) => {
               labels: paginationQuery.data?.labels || [],
               datasets: [
                 {
-                  label: useTranslateTabUser("chart.datasets.registered_users"),
+                  label: translateTabUser("chart.datasets.registered_users"),
                   data: paginationQuery.data?.registered_users_chart || [],
                   backgroundColor: "rgb(0, 158, 33)",
                 },
                 {
-                  label: useTranslateTabUser("chart.datasets.active_users"),
+                  label: translateTabUser("chart.datasets.active_users"),
                   data: paginationQuery.data?.total_users_chart || [],
                   backgroundColor: "rgb(242, 168, 60)",
                 },
@@ -127,10 +127,10 @@ export const UserPanel = ({ isActive }: UserPanelProps = {}) => {
             <Group>
               <Select
                 allowDeselect={false}
-                label={useTranslateFields("group_by.label")}
+                label={translateFields("group_by.label")}
                 data={[
-                  { value: "day", label: useTranslateFields("group_by.options.day") },
-                  { value: "hour", label: useTranslateFields("group_by.options.hour") },
+                  { value: "day", label: translateFields("group_by.options.day") },
+                  { value: "hour", label: translateFields("group_by.options.hour") },
                 ]}
                 value={queryData.values.group_by}
                 onChange={(value) => queryData.setFieldValue("group_by", value as any)}
@@ -138,8 +138,8 @@ export const UserPanel = ({ isActive }: UserPanelProps = {}) => {
               />
               <DatePickerInput
                 required
-                label={useTranslateFields("date_range.label")}
-                placeholder={useTranslateFields("date_range.placeholder")}
+                label={translateFields("date_range.label")}
+                placeholder={translateFields("date_range.placeholder")}
                 minDate={dayjs().subtract(90, "day").format("YYYY-MM-DD")}
                 maxDate={dayjs().subtract(1, "day").format("YYYY-MM-DD")}
                 w={200}

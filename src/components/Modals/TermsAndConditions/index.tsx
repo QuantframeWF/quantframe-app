@@ -2,7 +2,7 @@ import { RichTextEditor } from "@mantine/tiptap";
 import { useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "tiptap-markdown";
-import { useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateModals } from "@hooks/translate.hook";
 import { Button, Container, Group } from "@mantine/core";
 import classes from "./TermsAndConditions.module.css";
 export type TermsAndConditionsProps = {
@@ -12,10 +12,10 @@ export type TermsAndConditionsProps = {
 };
 export function TermsAndConditions({ content, onAccept, onDecline }: TermsAndConditionsProps) {
   // Translate general
-  const useTranslateTOS = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateModals(`tos.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTOS(`buttons.${key}`, { ...context }, i18Key);
+  const translateTOS = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateModals(`tos.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTOS(`buttons.${key}`, { ...context }, i18Key);
   const editor = useEditor({
     extensions: [StarterKit, Markdown],
     editable: false,
@@ -32,14 +32,14 @@ export function TermsAndConditions({ content, onAccept, onDecline }: TermsAndCon
             onDecline && onDecline();
           }}
         >
-          {useTranslateButtons("decline")}
+          {translateButtons("decline")}
         </Button>
         <Button
           onClick={() => {
             onAccept && onAccept();
           }}
         >
-          {useTranslateButtons("accept")}
+          {translateButtons("accept")}
         </Button>
       </Group>
     </Container>

@@ -2,14 +2,14 @@ import { useMutation } from "@tanstack/react-query";
 import { notifications } from "@mantine/notifications";
 import { QuantframeApiTypes } from "$types";
 import api from "@api/index";
-import { useTranslateCommon } from "@hooks/useTranslate.hook";
+import { translateCommon } from "@hooks/translate.hook";
 
 interface MutationHooks {
   refetchQueries: (refetchStatus?: boolean) => void;
 }
 
 // Generic mutation creator function
-const createGenericMutation = <TData, TVariables>(
+const useGenericMutation = <TData, TVariables>(
   config: {
     mutationFn: (data: TVariables) => Promise<TData>;
     successKey: string;
@@ -24,11 +24,11 @@ const createGenericMutation = <TData, TVariables>(
     onMutate: config.getLoadingId ? () => {} : undefined,
     onSettled: config.getLoadingId ? (_data: TData | undefined, _error: any) => {} : undefined,
     onSuccess: (data: TData, variables: TVariables) => {
-      let refetchStatusString = ["update_transaction", "delete_bulk_transaction"];
+      const refetchStatusString = ["update_transaction", "delete_bulk_transaction"];
       hooks.refetchQueries(refetchStatusString.includes(config.successKey));
       notifications.show({
-        title: useTranslateCommon(`notifications.${config.successKey}.success.title`),
-        message: useTranslateCommon(
+        title: translateCommon(`notifications.${config.successKey}.success.title`),
+        message: translateCommon(
           `notifications.${config.successKey}.success.message`,
           config.getSuccessMessage ? config.getSuccessMessage(data, variables) : {}
         ),
@@ -38,8 +38,8 @@ const createGenericMutation = <TData, TVariables>(
     onError: (e: any) => {
       console.error(e);
       notifications.show({
-        title: useTranslateCommon(`notifications.${config.errorKey}.error.title`),
-        message: useTranslateCommon(`notifications.${config.errorKey}.error.message`),
+        title: translateCommon(`notifications.${config.errorKey}.error.title`),
+        message: translateCommon(`notifications.${config.errorKey}.error.message`),
         color: "red.7",
       });
     },
@@ -49,7 +49,7 @@ const createGenericMutation = <TData, TVariables>(
 export const useMutations = ({ refetchQueries }: MutationHooks) => {
   const hooks = { refetchQueries };
 
-  const exportMutation = createGenericMutation(
+  const exportMutation = useGenericMutation(
     {
       mutationFn: (data: QuantframeApiTypes.RivenPriceControllerGetListParams) => api.riven.exportJson(data),
       successKey: "export_data",

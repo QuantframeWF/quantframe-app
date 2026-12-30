@@ -4,7 +4,7 @@ import { Box, Group, Stack } from "@mantine/core";
 import { paginate } from "@utils/helper";
 import { DataTable, DataTableColumn, DataTableSortStatus } from "mantine-datatable";
 import { useMemo, useState } from "react";
-import { useTranslateForms } from "../../../hooks/useTranslate.hook";
+import { translateForms } from "../../../hooks/translate.hook";
 import { ApplyFilter, ComplexFilter } from "../../../utils/filter.helper";
 import { SortItems } from "../../../utils/sorting.helper";
 import { ActionWithTooltip } from "../../Shared/ActionWithTooltip";
@@ -54,8 +54,8 @@ export function GenericItemList<T>({
   const [is_filter_open, setIsFilterOpen] = useState(false);
 
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`generic_item_list.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`generic_item_list.${key}`, { ...context }, i18Key);
 
   // const [rows, setRows] = useState<T[]>([]);
   const [sortStatus, setSortStatus] = useState<DataTableSortStatus<T>>({
@@ -71,7 +71,7 @@ export function GenericItemList<T>({
   }, [items, searchValue, searchFilter, filter, sortStatus]);
 
   const rows = useMemo(() => {
-    let result = SortItems<T>(filteredItems, { field: sortStatus.columnAccessor as string, direction: sortStatus.direction });
+    const result = SortItems<T>(filteredItems, { field: sortStatus.columnAccessor as string, direction: sortStatus.direction });
     return paginate(result, page, pageSize);
   }, [filteredItems, page, pageSize, sortStatus]);
 
@@ -88,7 +88,7 @@ export function GenericItemList<T>({
               {searchRightSection}
               {onAddAll && (
                 <ActionWithTooltip
-                  tooltip={useTranslateForm("add_all_tooltip")}
+                  tooltip={translateForm("add_all_tooltip")}
                   icon={faAdd}
                   actionProps={{ size: "sm" }}
                   iconProps={{ size: "xs" }}

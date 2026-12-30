@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { useAuthContext } from "@contexts/auth.context";
 import { Countdown } from "@components/Shared/Countdown";
 
@@ -20,27 +20,27 @@ export default function BannedPage() {
   }, [user]);
 
   // Translate general
-  const useTranslatePage = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`banned.${key}`, { ...context }, i18Key);
+  const translatePage = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`banned.${key}`, { ...context }, i18Key);
 
   return (
     <Center w={"100%"} h={"92vh"}>
       {user?.wfm_banned && (
-        <Alert color="red" title={useTranslatePage("wfm.title")} icon={<FontAwesomeIcon icon={faExclamationTriangle} />} maw={"75%"}>
-          <Text>{useTranslatePage("wfm.reason", { reason: user?.wfm_banned_reason })}</Text>
+        <Alert color="red" title={translatePage("wfm.title")} icon={<FontAwesomeIcon icon={faExclamationTriangle} />} maw={"75%"}>
+          <Text>{translatePage("wfm.reason", { reason: user?.wfm_banned_reason })}</Text>
           {endData && (
             <Text>
-              {useTranslatePage("wfm.until", { reason: user?.qf_banned_reason })} {endData && <Countdown startDate={new Date()} endDate={endData} />}
+              {translatePage("wfm.until", { reason: user?.qf_banned_reason })} {endData && <Countdown startDate={new Date()} endDate={endData} />}
             </Text>
           )}
         </Alert>
       )}
       {user?.qf_banned && (
-        <Alert color="red" title={useTranslatePage("qf.title")} icon={<FontAwesomeIcon icon={faExclamationTriangle} />} maw={"75%"}>
-          <Text>{useTranslatePage("qf.reason", { reason: user?.qf_banned_reason })}</Text>
+        <Alert color="red" title={translatePage("qf.title")} icon={<FontAwesomeIcon icon={faExclamationTriangle} />} maw={"75%"}>
+          <Text>{translatePage("qf.reason", { reason: user?.qf_banned_reason })}</Text>
           {endData && (
             <Text>
-              {useTranslatePage("qf.until", { reason: user?.qf_banned_reason })} {endData && <Countdown startDate={new Date()} endDate={endData} />}
+              {translatePage("qf.until", { reason: user?.qf_banned_reason })} {endData && <Countdown startDate={new Date()} endDate={endData} />}
             </Text>
           )}
         </Alert>

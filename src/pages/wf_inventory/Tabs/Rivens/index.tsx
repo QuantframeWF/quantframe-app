@@ -5,7 +5,7 @@ import { useMutations } from "./mutations";
 import { useModals } from "./modals";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import classes from "../../WFInventory.module.css";
-import { useTranslateCommon, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateCommon, translatePages } from "@hooks/translate.hook";
 import { faInfinity, faEyeSlash, faEye, faAdd, faCoins } from "@fortawesome/free-solid-svg-icons";
 import { upperFirst, useLocalStorage } from "@mantine/hooks";
 import { ItemRiven, TauriTypes } from "$types";
@@ -54,9 +54,9 @@ const RivenPriceButton: React.FC<RivenPriceButtonProps> = ({ riven }) => {
   const [price, setPrice] = useState<number | null>(null);
   const [unavailable, setUnavailable] = useState(false);
 
-  const useTranslate = (key: string) => useTranslatePages(`wf_inventory.tabs.riven.riven_card.${key}`);
-  const getPriceLabel = useTranslate("get_price");
-  const unavailableLabel = useTranslate("price_unavailable");
+  const translate = (key: string) => translatePages(`wf_inventory.tabs.riven.riven_card.${key}`);
+  const getPriceLabel = translate("get_price");
+  const unavailableLabel = translate("price_unavailable");
 
   const HandleGetPrice = async () => {
     setLoading(true);
@@ -122,8 +122,8 @@ export const RivenPanel = ({ isActive }: RivenPanelProps) => {
   });
 
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`wf_inventory.tabs.riven.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`wf_inventory.tabs.riven.${key}`, { ...context }, i18Key);
 
   const HandleAddRiven = async (riven: ItemRiven) => {
     switch (riven.riven_type) {
@@ -159,46 +159,46 @@ export const RivenPanel = ({ isActive }: RivenPanelProps) => {
             selected={queryData.item_types === undefined}
             onClick={() => setQueryData((prev) => ({ ...prev, item_types: undefined }))}
           >
-            <Text>{useTranslate("filters.all")}</Text>
+            <Text>{translate("filters.all")}</Text>
           </ExpandableButton>
           <ExpandableButtonExt
             img="/imgs/categories/category_rifle.png"
-            text={useTranslate("filters.rifle")}
+            text={translate("filters.rifle")}
             currentTypes={queryData.item_types || []}
             types={["/Lotus/Upgrades/Mods/Randomized/LotusRifleRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawRifleRandomMod"]}
             onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
           />
           <ExpandableButtonExt
             img="/imgs/categories/category_shotgun.png"
-            text={useTranslate("filters.shotgun")}
+            text={translate("filters.shotgun")}
             currentTypes={queryData.item_types || []}
             types={["/Lotus/Upgrades/Mods/Randomized/LotusShotgunRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawShotgunRandomMod"]}
             onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
           />
           <ExpandableButtonExt
             img="/imgs/categories/category_pistol.png"
-            text={useTranslate("filters.pistol")}
+            text={translate("filters.pistol")}
             currentTypes={queryData.item_types || []}
             types={["/Lotus/Upgrades/Mods/Randomized/LotusPistolRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawPistolRandomMod"]}
             onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
           />
           <ExpandableButtonExt
             img="/imgs/categories/category_melee.png"
-            text={useTranslate("filters.melee")}
+            text={translate("filters.melee")}
             currentTypes={queryData.item_types || []}
             types={["/Lotus/Upgrades/Mods/Randomized/LotusMeleeRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawMeleeRandomMod"]}
             onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
           />
           <ExpandableButtonExt
             img="/imgs/categories/category_modular.png"
-            text={useTranslate("filters.zaw")}
+            text={translate("filters.zaw")}
             currentTypes={queryData.item_types || []}
             types={["/Lotus/Upgrades/Mods/Randomized/LotusZawRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawZawRandomMod"]}
             onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
           />
           <ExpandableButtonExt
             img="/imgs/categories/category_archwing.png"
-            text={useTranslate("filters.arch")}
+            text={translate("filters.arch")}
             currentTypes={queryData.item_types || []}
             types={["/Lotus/Upgrades/Mods/Randomized/LotusArchgunRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawArchgunRandomMod"]}
             onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
@@ -212,7 +212,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps) => {
             selected={queryData.properties?.riven_type === "veiled" || queryData.properties?.riven_type === undefined}
             onClick={() => setQueryData((prev) => ({ ...prev, properties: { ...prev.properties, riven_type: "veiled" } }))}
           >
-            <Text>{useTranslate("filters.veiled")}</Text>
+            <Text>{translate("filters.veiled")}</Text>
           </ExpandableButton>
           <ExpandableButton
             p={3}
@@ -221,7 +221,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps) => {
             selected={queryData.properties?.riven_type === "unveiled"}
             onClick={() => setQueryData((prev) => ({ ...prev, properties: { ...prev.properties, riven_type: "unveiled" } }))}
           >
-            <Text>{useTranslate("filters.unveiled")}</Text>
+            <Text>{translate("filters.unveiled")}</Text>
           </ExpandableButton>
         </Group>
         <CompactSortSelect
@@ -229,7 +229,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps) => {
           direction={queryData.sort_direction === "asc" ? "asc" : "desc"}
           onChange={(value) => setQueryData((prev) => ({ ...prev, sort_by: value }))}
           onDirectionChange={(direction) => setQueryData((prev) => ({ ...prev, sort_direction: direction }))}
-          data={["disposition", "endo", "riven_grade"].map((key) => ({ label: useTranslateCommon(`sort_by.${key}`), value: key }))}
+          data={["disposition", "endo", "riven_grade"].map((key) => ({ label: translateCommon(`sort_by.${key}`), value: key }))}
         />
       </Group>
       <ScrollArea mt={"md"} className={classes.veiledRivens} data-has-alert={useHasAlert()}>
@@ -288,7 +288,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps) => {
                       color={riven.properties?.is_in_stock ? "var(--mantine-color-green-6)" : "var(--mantine-color-red-6)"}
                       actionProps={{ size: "sm" }}
                       iconProps={{ size: "xs" }}
-                      tooltip={useTranslate(`riven_card.stock_status.${riven.properties?.is_in_stock ? "found" : "not_found"}`)}
+                      tooltip={translate(`riven_card.stock_status.${riven.properties?.is_in_stock ? "found" : "not_found"}`)}
                       onClick={async () => await HandleAddRiven(riven)}
                     />
                   )}

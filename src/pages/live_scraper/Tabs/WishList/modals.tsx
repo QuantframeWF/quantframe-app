@@ -1,7 +1,7 @@
 import { TauriTypes } from "$types";
 import { GenerateTradeMessageModal, GenerateTradeMessageModalProps } from "@components/Modals/GenerateTradeMessage";
 import { ItemDetailsModal, Operations } from "@components/Modals/ItemDetails";
-import { useTranslateCommon, useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateCommon, translateModals } from "@hooks/translate.hook";
 import { Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
 interface ModalHooks {
@@ -26,15 +26,15 @@ export const useStockModals = ({ updateMutation, deleteMutation, boughtMutation,
   const OpenMinimumPriceModal = (id: number, max_price: number) => {
     modals.openContextModal({
       modal: "prompt",
-      title: useTranslateCommon("prompts.maximum_price.title"),
+      title: translateCommon("prompts.maximum_price.title"),
       innerProps: {
         fields: [
           {
             name: "max_price",
-            label: useTranslateCommon("prompts.maximum_price.fields.maximum_price.label"),
+            label: translateCommon("prompts.maximum_price.fields.maximum_price.label"),
             attributes: {
               min: 0,
-              description: useTranslateCommon("prompts.maximum_price.fields.maximum_price.description"),
+              description: translateCommon("prompts.maximum_price.fields.maximum_price.description"),
             },
             value: max_price,
             type: "number",
@@ -59,7 +59,7 @@ export const useStockModals = ({ updateMutation, deleteMutation, boughtMutation,
   };
 
   const OpenUpdateMultipleModal = (ids: number[]) => {
-    let id = modals.open({
+    const id = modals.open({
       size: "100%",
       withCloseButton: false,
       children: (
@@ -79,26 +79,26 @@ export const useStockModals = ({ updateMutation, deleteMutation, boughtMutation,
   const OpenWTBModal = (input: GenerateTradeMessageModalProps) => {
     modals.open({
       size: "100%",
-      title: useTranslateModals("generate_trade_message.title", { count: input.items.length }),
+      title: translateModals("generate_trade_message.title", { count: input.items.length }),
       withCloseButton: false,
       children: <GenerateTradeMessageModal {...input} />,
     });
   };
   const OpenDeleteModal = (id: number) => {
     modals.openConfirmModal({
-      title: useTranslateCommon("prompts.delete_item.title"),
-      children: <Text size="sm">{useTranslateCommon("prompts.delete_item.message", { count: 1 })}</Text>,
-      labels: { confirm: useTranslateCommon("prompts.delete_item.confirm"), cancel: useTranslateCommon("prompts.delete_item.cancel") },
+      title: translateCommon("prompts.delete_item.title"),
+      children: <Text size="sm">{translateCommon("prompts.delete_item.message", { count: 1 })}</Text>,
+      labels: { confirm: translateCommon("prompts.delete_item.confirm"), cancel: translateCommon("prompts.delete_item.cancel") },
       onConfirm: async () => await deleteMutation.mutateAsync(id),
     });
   };
   const OpenDeleteMultipleModal = (ids: number[]) => {
     modals.openConfirmModal({
-      title: useTranslateCommon("prompts.delete_multiple_items.title"),
-      children: <Text size="sm">{useTranslateCommon("prompts.delete_multiple_items.message", { count: ids.length })}</Text>,
+      title: translateCommon("prompts.delete_multiple_items.title"),
+      children: <Text size="sm">{translateCommon("prompts.delete_multiple_items.message", { count: ids.length })}</Text>,
       labels: {
-        confirm: useTranslateCommon("prompts.delete_multiple_items.confirm"),
-        cancel: useTranslateCommon("prompts.delete_multiple_items.cancel"),
+        confirm: translateCommon("prompts.delete_multiple_items.confirm"),
+        cancel: translateCommon("prompts.delete_multiple_items.cancel"),
       },
       onConfirm: async () => await deleteMultipleMutation.mutateAsync(ids),
     });
@@ -106,12 +106,12 @@ export const useStockModals = ({ updateMutation, deleteMutation, boughtMutation,
   const OpenBoughtModal = (stock: TauriTypes.WishListItem) => {
     modals.openContextModal({
       modal: "prompt",
-      title: useTranslateCommon("prompts.bought_manual.title"),
+      title: translateCommon("prompts.bought_manual.title"),
       innerProps: {
         fields: [
           {
             name: "quantity",
-            label: useTranslateCommon("prompts.sell_manual.fields.quantity.label"),
+            label: translateCommon("prompts.sell_manual.fields.quantity.label"),
             attributes: {
               min: 0,
               max: stock.quantity,
@@ -121,7 +121,7 @@ export const useStockModals = ({ updateMutation, deleteMutation, boughtMutation,
           },
           {
             name: "bought",
-            label: useTranslateCommon("prompts.bought_manual.fields.bought.label"),
+            label: translateCommon("prompts.bought_manual.fields.bought.label"),
             attributes: {
               min: 0,
             },

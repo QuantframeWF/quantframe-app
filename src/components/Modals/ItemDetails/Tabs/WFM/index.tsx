@@ -1,7 +1,7 @@
 import { Box, Button, Grid, Group, Text, Title } from "@mantine/core";
 import { TauriTypes, WFMarketTypes } from "$types";
 import { StatsWithSegments } from "@components/Shared/StatsWithSegments";
-import { useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateModals } from "@hooks/translate.hook";
 import { open } from "@tauri-apps/plugin-shell";
 export type WFMTabProps = {
   value: TauriTypes.StockItem<{
@@ -21,51 +21,51 @@ export type WFMTabProps = {
 
 export function WFMTab({ value }: WFMTabProps) {
   // Translate general
-  const useTranslateTab = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateModals(`item_details.tabs.wfm.${key}`, { ...context }, i18Key);
+  const translateTab = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateModals(`item_details.tabs.wfm.${key}`, { ...context }, i18Key);
 
   const stats = value?.properties;
 
   const segments = [
     {
       group: "1",
-      label: useTranslateTab("labels.buy_lowest"),
+      label: translateTab("labels.buy_lowest"),
       count: stats?.buy_lowest_price ?? 0,
       color: "var(--qf-negative-color)",
-      tooltip: useTranslateTab("tooltips.buy_highest_price"),
+      tooltip: translateTab("tooltips.buy_highest_price"),
       part: stats?.buy_highest_price ?? 0,
       decimalScale: 2,
     },
     {
       group: "1",
-      label: useTranslateTab("labels.sell_lowest"),
+      label: translateTab("labels.sell_lowest"),
       count: stats?.sell_lowest_price ?? 0,
       color: "var(--qf-positive-color)",
-      tooltip: useTranslateTab("tooltips.sell_highest_price"),
+      tooltip: translateTab("tooltips.sell_highest_price"),
       part: stats?.sell_highest_price ?? 0,
       decimalScale: 2,
     },
     {
       group: "1",
-      label: useTranslateTab("labels.spread"),
+      label: translateTab("labels.spread"),
       color: "var(--qf-profit)",
       count: stats?.spread ?? 0,
       part: stats?.spread_percent ?? 0,
       decimalScale: 2,
       suffix: "%",
-      tooltip: useTranslateTab("tooltips.spread_percent"),
+      tooltip: translateTab("tooltips.spread_percent"),
     },
     {
       group: "1",
-      label: useTranslateTab("labels.demand"),
+      label: translateTab("labels.demand"),
       color: "orange",
       count: stats?.demand ?? 0,
       part: stats?.supply ?? 0,
-      tooltip: useTranslateTab("tooltips.supply"),
+      tooltip: translateTab("tooltips.supply"),
     },
     {
       group: "1",
-      label: useTranslateTab("labels.roi_percent"),
+      label: translateTab("labels.roi_percent"),
       color: "var(--qf-positive-color)",
       count: Math.floor(stats?.roi_percent ?? 0), // Ensure ROI is not negative for the bar representation
       suffix: "%",
@@ -104,7 +104,7 @@ export function WFMTab({ value }: WFMTabProps) {
             </Group>
           ))}
           <Button fullWidth variant="outline" color="blue" onClick={() => open(`https://warframe.market/items/${GetProperty("wfm_url")}`)}>
-            {useTranslateTab("buttons.view_on_wfm")}
+            {translateTab("buttons.view_on_wfm")}
           </Button>
         </Grid.Col>
       </Grid>

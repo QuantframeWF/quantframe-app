@@ -10,7 +10,7 @@ import { faArrowDown, faArrowUp, faFileImport, faInfoCircle, faRefresh, faSackDo
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
-import { useTranslateCommon, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateCommon, translatePages } from "@hooks/translate.hook";
 import { ActionIcon, Box, Divider, Group, ScrollArea, Select, SimpleGrid, Tooltip } from "@mantine/core";
 import { upperFirst } from "@mantine/hooks";
 import { useState } from "react";
@@ -32,12 +32,12 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
   const [loadingRows, setLoadingRows] = useState<string[]>([]);
   const [deletingOrders, setDeletingOrders] = useState<{ current: number; total: number }>({ current: 0, total: 0 });
   // Translate general
-  const useTranslateTabOrder = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`warframe_market.tabs.auctions.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabOrder(`buttons.${key}`, { ...context }, i18Key);
-  const useTranslateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabOrder(`prompts.${key}`, { ...context }, i18Key);
+  const translateTabOrder = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`warframe_market.tabs.auctions.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabOrder(`buttons.${key}`, { ...context }, i18Key);
+  const translateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabOrder(`prompts.${key}`, { ...context }, i18Key);
 
   // Queries
   const { refetchQueries, paginationQuery, overviewQuery } = useStockQueries({ queryData, isActive });
@@ -50,7 +50,7 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
 
   // Modals
   const { OpenDeleteModal, OpenImportModal, OpenInfoModal } = useStockModals({
-    useTranslateBasePrompt,
+    translateBasePrompt,
     importStockMutation,
     deleteStockMutation,
   });
@@ -73,7 +73,7 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
         rightSection={
           <Group gap={5}>
             <ActionWithTooltip
-              tooltip={useTranslateButtons("refresh_tooltip")}
+              tooltip={translateButtons("refresh_tooltip")}
               icon={faRefresh}
               color={"green.7"}
               actionProps={{ size: "sm" }}
@@ -84,7 +84,7 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
               }}
             />
             <ActionWithTooltip
-              tooltip={useTranslateButtons("delete_all_tooltip")}
+              tooltip={translateButtons("delete_all_tooltip")}
               icon={faTrashCan}
               color={"red.7"}
               actionProps={{ size: "sm" }}
@@ -100,7 +100,7 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
       <Group gap={"sm"} mt={"md"} justify="space-between">
         <TextTranslate
           size="lg"
-          i18nKey={useTranslateTabOrder("overview", undefined, true)}
+          i18nKey={translateTabOrder("overview", undefined, true)}
           values={{
             total: overviewQuery.data?.[0] || 0,
             revenue: overviewQuery.data?.[1] || 0,
@@ -108,7 +108,7 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
           }}
           components={{
             profitIco: (
-              <Tooltip label={useTranslateTabOrder("tooltip_profit")}>
+              <Tooltip label={translateTabOrder("tooltip_profit")}>
                 <FontAwesomeIcon icon={faSackDollar} />
               </Tooltip>
             ),
@@ -119,7 +119,7 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
             value={queryData.sort_by}
             allowDeselect={false}
             onChange={(value) => setQueryData((prev) => ({ ...prev, sort_by: value || "platinum" }))}
-            data={["created_at", "platinum", "updated_at"].map((key) => ({ label: useTranslateCommon(`sort_by.${key}`), value: key }))}
+            data={["created_at", "platinum", "updated_at"].map((key) => ({ label: translateCommon(`sort_by.${key}`), value: key }))}
             size="xs"
           />
           <ActionIcon
@@ -144,7 +144,7 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
               value={auction}
               headerRight={{
                 fz: "lg",
-                i18nKey: useTranslateTabOrder("auction_card.header_right", undefined, true),
+                i18nKey: translateTabOrder("auction_card.header_right", undefined, true),
                 values: { price: auction.starting_price || 0 },
               }}
               headerCenter={{
@@ -169,7 +169,7 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
               footerCenter={
                 <Group gap={3}>
                   <ActionWithTooltip
-                    tooltip={useTranslateButtons("delete_tooltip")}
+                    tooltip={translateButtons("delete_tooltip")}
                     icon={faTrashCan}
                     loading={loadingRows.includes(`${auction.id}`)}
                     color={"red.7"}
@@ -181,7 +181,7 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
                     }}
                   />
                   <ActionWithTooltip
-                    tooltip={useTranslateButtons("import_tooltip")}
+                    tooltip={translateButtons("import_tooltip")}
                     icon={faFileImport}
                     loading={loadingRows.includes(`${auction.id}`)}
                     color={"blue.7"}
@@ -193,7 +193,7 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
                     }}
                   />
                   <ActionWithTooltip
-                    tooltip={useTranslateButtons("info_tooltip")}
+                    tooltip={translateButtons("info_tooltip")}
                     icon={faInfoCircle}
                     loading={loadingRows.includes(`${auction.id}`)}
                     color={"blue.7"}

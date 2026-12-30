@@ -4,7 +4,7 @@ import { TauriTypes } from "$types";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import api from "@api/index";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 
 export type RivenFilterAttributeProps = {
   value: TauriTypes.StockRivenFilterAttribute;
@@ -30,14 +30,14 @@ export function RivenFilterAttribute({ value, onChange: onChanges }: RivenFilter
     }
   }, [data]);
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`riven_filter_attribute.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`riven_filter_attribute.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
   return (
     <Box data-positive={value.positive} className={classes.root}>
       <Text>{nameMap[value.url_name]}</Text>
-      <Tooltip label={useTranslateFormFields("is_required.tooltip")} position="left">
+      <Tooltip label={translateFormFields("is_required.tooltip")} position="left">
         <span>
           <Switch
             color="blue"

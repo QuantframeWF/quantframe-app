@@ -1,5 +1,5 @@
 import { RivenAttribute, TauriTypes } from "$types";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Button, Group, Stack, Title } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
@@ -17,12 +17,12 @@ export function CreateRivenAttributes({ maxPositive, maxNegative, attributes, on
   const defaultAttribute = { positive: true, wfmUrl: "N/A", value: 0, formattedValue: "N/A" } as RivenAttribute;
   const [showPositiveCount, setShowPositiveCount] = useState(2);
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`create_riven_attributes.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateFormButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`create_riven_attributes.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateFormButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
   const [currentAttributes, setCurrentAttribute] = useState<RivenAttribute[]>([]);
 
   // Form
@@ -43,7 +43,7 @@ export function CreateRivenAttributes({ maxPositive, maxNegative, attributes, on
 
     const formAttributes = currentAttributes.map((item) => item.wfmUrl);
 
-    let avAttributes = attributes.filter((item) => !formAttributes?.includes(item.wfmUrl));
+    const avAttributes = attributes.filter((item) => !formAttributes?.includes(item.wfmUrl));
 
     if (currentAttribute) {
       const attr = attributes.find((item) => item.wfmUrl == currentAttribute.wfmUrl);
@@ -55,7 +55,7 @@ export function CreateRivenAttributes({ maxPositive, maxNegative, attributes, on
   return (
     <Stack w={"100%"} gap={"sm"}>
       <Title order={5} c={"var(--qf-positive-color)"}>
-        {useTranslateFormFields("positive.title")}
+        {translateFormFields("positive.title")}
       </Title>
       {form.values.positive_attributes.slice(0, showPositiveCount).map((item, index) => {
         return (
@@ -84,12 +84,12 @@ export function CreateRivenAttributes({ maxPositive, maxNegative, attributes, on
               }
             }}
           >
-            {useTranslateFormButtons("add")}
+            {translateFormButtons("add")}
           </Button>
         </Group>
       )}
       <Title order={5} c={"var(--qf-negative-color)"}>
-        {useTranslateFormFields("negative.title")}
+        {translateFormFields("negative.title")}
       </Title>
       {form.values.negative_attributes.map((item, index) => {
         return (

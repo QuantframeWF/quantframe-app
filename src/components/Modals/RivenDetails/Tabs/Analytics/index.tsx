@@ -1,6 +1,6 @@
 import { Grid, ScrollArea, Title } from "@mantine/core";
 import { TauriTypes } from "$types";
-import { useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateModals } from "@hooks/translate.hook";
 import { TransactionListItem } from "@components/DataDisplay/TransactionListItem";
 import { FinancialReportCard } from "@components/Shared/FinancialReportCard";
 
@@ -16,15 +16,15 @@ export type AnalyticsTabProps = {
 
 export function AnalyticsTab({ value }: AnalyticsTabProps) {
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateModals(`item_details.tabs.analytics.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateModals(`item_details.tabs.analytics.${key}`, { ...context }, i18Key);
   if (!value) return <></>;
 
   return (
     <Grid mt="lg">
       <Grid.Col span={3.5}>
         <Title order={3} mb="md">
-          {useTranslate("titles.last_transactions")}
+          {translate("titles.last_transactions")}
         </Title>
         <ScrollArea>
           {value.properties.last_transactions.map((transaction, index) => (
@@ -34,7 +34,7 @@ export function AnalyticsTab({ value }: AnalyticsTabProps) {
       </Grid.Col>
       <Grid.Col span={8.5}>
         <Title order={3} mb="md">
-          {useTranslate("titles.financial_summary")}
+          {translate("titles.financial_summary")}
         </Title>
         <FinancialReportCard hideTradeCount data={value.properties.report} />
       </Grid.Col>

@@ -2,7 +2,7 @@ import { alpha, Box, Flex, Group, Table, Image } from "@mantine/core";
 import { TauriTypes } from "$types";
 import { WFMThumbnail } from "@api/index";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateModals } from "@hooks/translate.hook";
 import { TextTranslate } from "@components/Shared/TextTranslate";
 import { faCheckCircle, faClose } from "@fortawesome/free-solid-svg-icons";
 import { PriceHistoryPopover } from "@components/DataDisplay/PriceHistoryPopover";
@@ -23,8 +23,8 @@ export type OverviewTabProps = {
 
 export function OverviewTab({ value }: OverviewTabProps) {
   // Translate general
-  const useTranslateTab = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateModals(`riven_details.tabs.overview.${key}`, { ...context }, i18Key);
+  const translateTab = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateModals(`riven_details.tabs.overview.${key}`, { ...context }, i18Key);
   const GetCellValue = (
     cells: {
       i18nKey: string;
@@ -43,7 +43,7 @@ export function OverviewTab({ value }: OverviewTabProps) {
               <TextTranslate
                 size="md"
                 color="gray.5"
-                i18nKey={useTranslateTab(cell.i18nKey, undefined, true)}
+                i18nKey={translateTab(cell.i18nKey, undefined, true)}
                 values={cell.value || {}}
                 components={cell.components}
               />

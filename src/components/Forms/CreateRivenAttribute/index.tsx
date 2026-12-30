@@ -2,7 +2,7 @@ import { RivenAttribute, TauriTypes } from "$types";
 import { TokenSearchSelect } from "@components/Forms/TokenSearchSelect";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { faClose } from "@fortawesome/free-solid-svg-icons";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Flex, NumberInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useEffect, useState } from "react";
@@ -33,12 +33,12 @@ export function CreateRivenAttribute({
   const [currentValue, setCurrentValue] = useState<TauriTypes.CacheRivenAttribute | undefined>(undefined);
 
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`create_riven_attribute.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateFormButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`create_riven_attribute.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateFormButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
 
   type ExpectedSign = "positive" | "negative" | undefined;
 
@@ -65,7 +65,7 @@ export function CreateRivenAttribute({
 
   const getSignError = (value: number, expectedSign: ExpectedSign) => {
     if (!expectedSign || !isSignMismatched(value, expectedSign)) return null;
-    return expectedSign == "positive" ? useTranslateFormFields("value.error.positive") : useTranslateFormFields("value.error.negative");
+    return expectedSign == "positive" ? translateFormFields("value.error.positive") : translateFormFields("value.error.negative");
   };
 
   const normalizeValue = (value: number, expectedSign: ExpectedSign) => {
@@ -81,7 +81,7 @@ export function CreateRivenAttribute({
     },
     validate: {
       value: (value: number, values: RivenAttribute) => {
-        if (currentValue?.unit == "multiply" && value < 0) return useTranslateFormFields("value.error.positive");
+        if (currentValue?.unit == "multiply" && value < 0) return translateFormFields("value.error.positive");
         const expectedSign = getExpectedSign(values.positive);
         const signError = getSignError(value, expectedSign);
         if (signError) return signError;
@@ -174,13 +174,13 @@ export function CreateRivenAttribute({
         rightSection={currentValue?.unit == "multiply" ? undefined : GetUnitSymbol()}
         leftSection={currentValue?.unit == "multiply" ? GetUnitSymbol() : undefined}
         onChange={(event) => form.setFieldValue("value", Number(event))}
-        error={form.errors.value && useTranslateFormFields("value.error")}
+        error={form.errors.value && translateFormFields("value.error")}
         radius="md"
       />
       {onRemove && canRemove && (
         <ActionWithTooltip
           icon={faClose}
-          tooltip={useTranslateFormButtons("remove")}
+          tooltip={translateFormButtons("remove")}
           color="red"
           onClick={() => {
             onRemove && onRemove(0);

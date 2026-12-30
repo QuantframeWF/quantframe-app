@@ -1,4 +1,4 @@
-import { useTranslateCommon } from "@hooks/useTranslate.hook";
+import { translateCommon } from "@hooks/translate.hook";
 import { notifications } from "@mantine/notifications";
 import { useMutation } from "@tanstack/react-query";
 
@@ -8,7 +8,7 @@ export interface MutationHooks {
   refetchStatusString?: string[];
 }
 // Generic mutation creator function
-export const createGenericMutation = <TData, TVariables>(
+export const useGenericMutation = <TData, TVariables>(
   config: {
     mutationFn: (data: TVariables) => Promise<TData>;
     successKey: string;
@@ -36,12 +36,12 @@ export const createGenericMutation = <TData, TVariables>(
         }
       : undefined,
     onSuccess: (data: TData, variables: TVariables) => {
-      let refetchStatusString = hooks.refetchStatusString ?? ["create_stock_item"];
+      const refetchStatusString = hooks.refetchStatusString ?? ["create_stock_item"];
       hooks.refetchQueries(refetchStatusString.includes(config.successKey));
       const isMultiple = config.isMultiple ? config.isMultiple(variables) : false;
       notifications.show({
-        title: useTranslateCommon(`notifications.${config.successKey}.success.title${isMultiple ? "_multiple" : ""}`),
-        message: useTranslateCommon(
+        title: translateCommon(`notifications.${config.successKey}.success.title${isMultiple ? "_multiple" : ""}`),
+        message: translateCommon(
           `notifications.${config.successKey}.success.message${isMultiple ? "_multiple" : ""}`,
           config.getSuccessMessage ? config.getSuccessMessage(data, variables) : {},
         ),
@@ -52,8 +52,8 @@ export const createGenericMutation = <TData, TVariables>(
       console.error(e);
       const isMultiple = config.isMultiple ? config.isMultiple(variables) : false;
       notifications.show({
-        title: useTranslateCommon(`notifications.${config.errorKey}.error.title${isMultiple ? "_multiple" : ""}`),
-        message: useTranslateCommon(`notifications.${config.errorKey}.error.message${isMultiple ? "_multiple" : ""}`),
+        title: translateCommon(`notifications.${config.errorKey}.error.title${isMultiple ? "_multiple" : ""}`),
+        message: translateCommon(`notifications.${config.errorKey}.error.message${isMultiple ? "_multiple" : ""}`),
         color: "red.7",
       });
     },

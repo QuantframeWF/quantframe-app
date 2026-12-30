@@ -1,7 +1,7 @@
 import { TauriTypes } from "$types";
 import api from "@api/index";
 import { TooltipIcon } from "@components/Shared/TooltipIcon";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Box, Button, Grid, Group, TextInput } from "@mantine/core";
 import { UseFormReturnType } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
@@ -12,12 +12,12 @@ const getFieldPath = (field: string) => `log_settings.${field}`;
 export const LogPanel = ({ form }: LogPanelProps) => {
   const exportLogsMutation = api.log.export_logs();
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`settings.tabs.advanced.log.${key}`, { ...context }, i18Key);
-  const useTranslateFormButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`settings.tabs.advanced.log.${key}`, { ...context }, i18Key);
+  const translateFormButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
 
   return (
     <Box p={"md"}>
@@ -26,19 +26,19 @@ export const LogPanel = ({ form }: LogPanelProps) => {
           <Group gap="xs" grow>
             <TextInput
               w={350}
-              label={useTranslateFormFields("ee_log_path.label")}
-              placeholder={useTranslateFormFields("ee_log_path.placeholder")}
-              rightSection={<TooltipIcon label={useTranslateFormFields("ee_log_path.tooltip")} />}
+              label={translateFormFields("ee_log_path.label")}
+              placeholder={translateFormFields("ee_log_path.placeholder")}
+              rightSection={<TooltipIcon label={translateFormFields("ee_log_path.tooltip")} />}
               radius="md"
               {...form.getInputProps(getFieldPath("ee_log_path"))}
             />
           </Group>
           <Group>
             <Button mt="md" onClick={() => exportLogsMutation.mutate()} color="blue" loading={exportLogsMutation.isPending}>
-              {useTranslateFormButtons("export_logs")}
+              {translateFormButtons("export_logs")}
             </Button>
             <Button mt="md" onClick={() => notifications.cleanQueue()} color="blue">
-              {useTranslateFormButtons("clean_notifications")}
+              {translateFormButtons("clean_notifications")}
             </Button>
           </Group>
         </Grid.Col>

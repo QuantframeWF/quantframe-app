@@ -1,7 +1,7 @@
 import { Box, Text, Center, Group, Stack, CardProps, Card, Button } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { useGetPatreonInfo } from "@hooks/useGetPatreonInfo.hook";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { useAppContext } from "@contexts/app.context";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBookOpen, faCoffee } from "@fortawesome/free-solid-svg-icons";
@@ -43,28 +43,28 @@ export default function AboutPage() {
   // State
   const [isCheckingForUpdates, setIsCheckingForUpdates] = useState(false);
   // Translate general
-  const useTranslatePage = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`about.${key}`, { ...context }, i18Key);
-  const useTranslateCards = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePage(`cards.${key}`, { ...context }, i18Key);
-  const useTranslateText = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePage(`text.${key}`, { ...context }, i18Key);
+  const translatePage = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`about.${key}`, { ...context }, i18Key);
+  const translateCards = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePage(`cards.${key}`, { ...context }, i18Key);
+  const translateText = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePage(`text.${key}`, { ...context }, i18Key);
 
   return (
     <Box p={"md"}>
       <Center w={"100%"} h={"80vh"}>
         <Stack gap={"lg"} align={"center"}>
           <Group grow gap={"5vw"}>
-            <InfoCard link="https://quantframe.app" icon={<FontAwesomeIcon size="5x" icon={faBookOpen} />} title={useTranslateCards("guide.title")} />
+            <InfoCard link="https://quantframe.app" icon={<FontAwesomeIcon size="5x" icon={faBookOpen} />} title={translateCards("guide.title")} />
             <InfoCard
               link="https://www.buymeacoffee.com/kenyadk"
               icon={<FontAwesomeIcon size="5x" icon={faCoffee} style={{ color: "#ffa000" }} />}
-              title={useTranslateCards("coffee.title")}
+              title={translateCards("coffee.title")}
             />
             <InfoCard
               link="https://discord.gg/dPSFPG5Qt6"
               icon={<FontAwesomeIcon size="5x" icon={faDiscord} />}
-              title={useTranslateCards("discord.title")}
+              title={translateCards("discord.title")}
             />
           </Group>
           <Group gap={"5vw"}>
@@ -83,7 +83,7 @@ export default function AboutPage() {
                   Patreon
                 </Text>
               }
-              title={useTranslateCards("patreon.title")}
+              title={translateCards("patreon.title")}
             />
           </Group>
         </Stack>
@@ -91,16 +91,16 @@ export default function AboutPage() {
       <Box>
         <TextTranslate
           size="lg"
-          i18nKey={useTranslateText("version", undefined, true)}
+          i18nKey={translateText("version", undefined, true)}
           values={{ version: app_info?.version || "0.0.0", year: new Date().getFullYear() }}
         />
         <TextTranslate
           size="lg"
-          i18nKey={useTranslateText("patreon_thanks", undefined, true)}
+          i18nKey={translateText("patreon_thanks", undefined, true)}
           values={{ users: patreonInfo.user_names.join(", ") }}
         />
         <Group justify="space-between">
-          <TextTranslate size="lg" i18nKey={useTranslateText("disclaimer", undefined, true)} values={{}} />
+          <TextTranslate size="lg" i18nKey={translateText("disclaimer", undefined, true)} values={{}} />
           <Button
             loading={isCheckingForUpdates}
             onClick={async () => {
@@ -108,11 +108,11 @@ export default function AboutPage() {
                 setIsCheckingForUpdates(true);
                 await checkForUpdates(app_info, true, true);
                 setIsCheckingForUpdates(false);
-                // if (!rep) useTranslatePage("no_updates_available");
+                // if (!rep) translatePage("no_updates_available");
               }
             }}
           >
-            {useTranslatePage("button_check_for_updates")}
+            {translatePage("button_check_for_updates")}
           </Button>
         </Group>
       </Box>

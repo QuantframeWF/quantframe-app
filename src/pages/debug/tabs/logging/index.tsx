@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { DataTable } from "mantine-datatable";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import classes from "../../Debug.module.css";
 import { modals } from "@mantine/modals";
@@ -20,21 +20,21 @@ export const LoggingPanel = ({}: LoggingPanelProps) => {
   });
 
   // Translate general
-  const useTranslateTabLogging = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`debug.tabs.logging.${key}`, { ...context }, i18Key);
-  const useTranslateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabLogging(`datatable.columns.${key}`, { ...context }, i18Key);
-  const useTranslateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabLogging(`prompt.${key}`, { ...context }, i18Key);
+  const translateTabLogging = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`debug.tabs.logging.${key}`, { ...context }, i18Key);
+  const translateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabLogging(`datatable.columns.${key}`, { ...context }, i18Key);
+  const translateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabLogging(`prompt.${key}`, { ...context }, i18Key);
   const OpenAddLogModal = () => {
     modals.openContextModal({
       modal: "prompt",
-      title: useTranslateBasePrompt("name.title"),
+      title: translateBasePrompt("name.title"),
       innerProps: {
         fields: [
           {
             name: "name",
-            label: useTranslateBasePrompt("name.fields.name.label"),
+            label: translateBasePrompt("name.fields.name.label"),
             type: "text",
           },
         ],
@@ -57,14 +57,14 @@ export const LoggingPanel = ({}: LoggingPanelProps) => {
         idAccessor={"command"}
         records={data || []}
         columns={[
-          { accessor: "command", title: useTranslateDataGridColumns("command") },
-          { accessor: "count", title: useTranslateDataGridColumns("count") },
+          { accessor: "command", title: translateDataGridColumns("command") },
+          { accessor: "count", title: translateDataGridColumns("count") },
           {
             accessor: "actions",
-            title: useTranslateDataGridColumns("actions.title"),
+            title: translateDataGridColumns("actions.title"),
             render: (record) => (
               <ActionWithTooltip
-                tooltip={useTranslateDataGridColumns("actions.buttons.remove_tooltip")}
+                tooltip={translateDataGridColumns("actions.buttons.remove_tooltip")}
                 icon={faTrash}
                 color="red"
                 onClick={async (e) => {
@@ -78,7 +78,7 @@ export const LoggingPanel = ({}: LoggingPanelProps) => {
         ]}
       />
       <Button mt={10} onClick={async () => OpenAddLogModal()}>
-        {useTranslateTabLogging("buttons.add_log")}
+        {translateTabLogging("buttons.add_log")}
       </Button>
     </Box>
   );

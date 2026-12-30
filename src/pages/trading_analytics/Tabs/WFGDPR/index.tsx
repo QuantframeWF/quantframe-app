@@ -1,5 +1,5 @@
 import { Center, Container, Group, Overlay, Table, Tabs, Text } from "@mantine/core";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { invoke } from "@tauri-apps/api/core";
 import { Loading } from "@components/Shared/Loading";
 import { useTauriDragDrop } from "@hooks/useTauriDragDrop.hook";
@@ -21,10 +21,10 @@ interface WarframeGDPRParserProps {
 }
 export const WarframeGDPRParser = ({}: WarframeGDPRParserProps = {}) => {
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`trading_analytics.${key}`, { ...context }, i18Key);
-  const useTranslateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`tabs.wfgdpr.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`trading_analytics.${key}`, { ...context }, i18Key);
+  const translateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`tabs.wfgdpr.${key}`, { ...context }, i18Key);
 
   const { data, refetch } = useQuery({
     queryKey: ["get_state"],
@@ -43,22 +43,22 @@ export const WarframeGDPRParser = ({}: WarframeGDPRParserProps = {}) => {
   const [view, setView] = useState<View>(View.Accounts);
   const tabs = [
     {
-      label: useTranslateTabs("overview.title"),
+      label: translateTabs("overview.title"),
       component: () => <OverviewPanel value={selectedAccount} />,
       id: "overview",
     },
     {
-      label: useTranslateTabs("trade.title"),
+      label: translateTabs("trade.title"),
       component: () => <TradePanel value={selectedAccount} />,
       id: "trade",
     },
     {
-      label: useTranslateTabs("purchase.title"),
+      label: translateTabs("purchase.title"),
       component: () => <PurchasePanel value={selectedAccount} />,
       id: "purchase",
     },
     {
-      label: useTranslateTabs("transaction.title"),
+      label: translateTabs("transaction.title"),
       component: () => <TransactionPanel value={selectedAccount} />,
       id: "transaction",
     },
@@ -83,7 +83,7 @@ export const WarframeGDPRParser = ({}: WarframeGDPRParserProps = {}) => {
         <Overlay>
           <Center h={"95vh"}>
             <Text size="lg" fw={700} fs={"italic"}>
-              {useTranslateTabs("drag_and_drop_message")}
+              {translateTabs("drag_and_drop_message")}
             </Text>
           </Center>
         </Overlay>
@@ -94,12 +94,12 @@ export const WarframeGDPRParser = ({}: WarframeGDPRParserProps = {}) => {
           <Table verticalSpacing="sm">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>{useTranslateTabs("columns.account")}</Table.Th>
-                <Table.Th>{useTranslateTabs("columns.logins")}</Table.Th>
-                <Table.Th>{useTranslateTabs("columns.purchases")}</Table.Th>
-                <Table.Th>{useTranslateTabs("columns.trades")}</Table.Th>
-                <Table.Th>{useTranslateTabs("columns.transactions")}</Table.Th>
-                <Table.Th>{useTranslateTabs("columns.creation_date")}</Table.Th>
+                <Table.Th>{translateTabs("columns.account")}</Table.Th>
+                <Table.Th>{translateTabs("columns.logins")}</Table.Th>
+                <Table.Th>{translateTabs("columns.purchases")}</Table.Th>
+                <Table.Th>{translateTabs("columns.trades")}</Table.Th>
+                <Table.Th>{translateTabs("columns.transactions")}</Table.Th>
+                <Table.Th>{translateTabs("columns.creation_date")}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>

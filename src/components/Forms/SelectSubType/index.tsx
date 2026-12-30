@@ -1,5 +1,5 @@
 import { TauriTypes } from "$types";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Group, NumberInput, Select } from "@mantine/core";
 import { upperFirst } from "@mantine/hooks";
 
@@ -13,17 +13,17 @@ export function SelectSubType({ value, availableSubTypes, showLabel = true, onCh
   if (!availableSubTypes) return null;
 
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`select_sub_type.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`fields.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`select_sub_type.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`fields.${key}`, { ...context }, i18Key);
 
   return (
     <Group>
       {availableSubTypes.variants && (
         <Select
-          label={showLabel ? useTranslateFormFields("variant.label") : undefined}
-          placeholder={useTranslateFormFields("variant.placeholder")}
+          label={showLabel ? translateFormFields("variant.label") : undefined}
+          placeholder={translateFormFields("variant.placeholder")}
           data={availableSubTypes.variants.map((variant) => ({ label: upperFirst(variant), value: variant }))}
           required
           value={value?.variant || availableSubTypes.variants[0] || ""}
@@ -37,8 +37,8 @@ export function SelectSubType({ value, availableSubTypes, showLabel = true, onCh
         <NumberInput
           w={150}
           required
-          label={showLabel ? useTranslateFormFields("rank.label") : undefined}
-          placeholder={showLabel ? useTranslateFormFields("rank.placeholder") : undefined}
+          label={showLabel ? translateFormFields("rank.label") : undefined}
+          placeholder={showLabel ? translateFormFields("rank.placeholder") : undefined}
           value={value?.rank || 0}
           min={0}
           max={availableSubTypes.maxRank}
@@ -52,8 +52,8 @@ export function SelectSubType({ value, availableSubTypes, showLabel = true, onCh
         <NumberInput
           w={150}
           required
-          label={showLabel ? useTranslateFormFields("cyan_stars.label") : undefined}
-          placeholder={useTranslateFormFields("cyan_stars.placeholder")}
+          label={showLabel ? translateFormFields("cyan_stars.label") : undefined}
+          placeholder={translateFormFields("cyan_stars.placeholder")}
           value={value?.cyan_stars || 0}
           min={0}
           max={availableSubTypes.cyanStars}
@@ -67,8 +67,8 @@ export function SelectSubType({ value, availableSubTypes, showLabel = true, onCh
         <NumberInput
           w={150}
           required
-          label={showLabel ? useTranslateFormFields("amber_stars.label") : undefined}
-          placeholder={useTranslateFormFields("amber_stars.placeholder")}
+          label={showLabel ? translateFormFields("amber_stars.label") : undefined}
+          placeholder={translateFormFields("amber_stars.placeholder")}
           value={value?.amber_stars || 0}
           min={0}
           max={availableSubTypes.amberStars}

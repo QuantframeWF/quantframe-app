@@ -1,7 +1,7 @@
 import { PriceHistory, TauriTypes } from "$types";
 import { Countdown } from "@components/Shared/Countdown";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useTranslateComponent, useTranslateEnums } from "@hooks/useTranslate.hook";
+import { translateComponent, translateEnums } from "@hooks/translate.hook";
 import { faWarframeMarket } from "@icons";
 import { Group, Popover, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
@@ -36,15 +36,15 @@ export const PriceHistoryPopover = ({
       <Popover.Dropdown style={{ pointerEvents: "none" }}>
         <Group justify="space-between" mb="sm">
           <Title order={4} mb="sm">
-            {useTranslateComponent("price_history_popover.labels.price_history")}
+            {translateComponent("price_history_popover.labels.price_history")}
           </Title>
           <Title order={4} mb="sm" data-stock-status={status || "live"} data-color-mode="text">
-            {useTranslateEnums(`stock_status.${status || "live"}`)}
+            {translateEnums(`stock_status.${status || "live"}`)}
           </Title>
         </Group>
         {showCooldown && (
           <Countdown
-            text={useTranslateEnums(`cooldown.${cooldown.cooldown_type}`)}
+            text={translateEnums(`cooldown.${cooldown.cooldown_type}`)}
             startDate={new Date(cooldown.start_time || "")}
             endDate={new Date(cooldown.end_time || "")}
           />

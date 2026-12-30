@@ -1,17 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
 import { notifications } from "@mantine/notifications";
 import api from "@api/index";
-import { useTranslateCommon } from "@hooks/useTranslate.hook";
+import { translateCommon } from "@hooks/translate.hook";
 
 interface MutationHooks {
-  useTranslateSuccess: (key: string, context?: { [key: string]: any }) => string;
-  useTranslateErrors: (key: string, context?: { [key: string]: any }) => string;
+  translateSuccess: (key: string, context?: { [key: string]: any }) => string;
+  translateErrors: (key: string, context?: { [key: string]: any }) => string;
   refetchQueries: (refetchStatus?: boolean) => void;
   setLoadingRows: (callback: (prev: string[]) => string[]) => void;
 }
 
 // Generic mutation creator function
-const createGenericMutation = <TData, TVariables>(
+const useGenericMutation = <TData, TVariables>(
   config: {
     mutationFn: (data: TVariables) => Promise<TData>;
     successKey: string;
@@ -38,11 +38,11 @@ const createGenericMutation = <TData, TVariables>(
         }
       : undefined,
     onSuccess: (data: TData, variables: TVariables) => {
-      let refetchStatusString = ["delete_chat"];
+      const refetchStatusString = ["delete_chat"];
       hooks.refetchQueries(refetchStatusString.includes(config.successKey));
       notifications.show({
-        title: useTranslateCommon(`notifications.${config.successKey}.success.title`),
-        message: useTranslateCommon(
+        title: translateCommon(`notifications.${config.successKey}.success.title`),
+        message: translateCommon(
           `notifications.${config.successKey}.success.message`,
           config.getSuccessMessage ? config.getSuccessMessage(data, variables) : {}
         ),
@@ -52,18 +52,18 @@ const createGenericMutation = <TData, TVariables>(
     onError: (e: any) => {
       console.error(e);
       notifications.show({
-        title: useTranslateCommon(`notifications.${config.errorKey}.error.title`),
-        message: useTranslateCommon(`notifications.${config.errorKey}.error.message`),
+        title: translateCommon(`notifications.${config.errorKey}.error.title`),
+        message: translateCommon(`notifications.${config.errorKey}.error.message`),
         color: "red.7",
       });
     },
   });
 };
 
-export const useMutations = ({ useTranslateSuccess, useTranslateErrors, refetchQueries, setLoadingRows }: MutationHooks) => {
-  const hooks = { useTranslateSuccess, useTranslateErrors, refetchQueries, setLoadingRows };
+export const useMutations = ({ translateSuccess, translateErrors, refetchQueries, setLoadingRows }: MutationHooks) => {
+  const hooks = { translateSuccess, translateErrors, refetchQueries, setLoadingRows };
 
-  const deleteMutation = createGenericMutation(
+  const deleteMutation = useGenericMutation(
     {
       mutationFn: (id: string) => api.chat.delete(id),
       successKey: "delete_chat",

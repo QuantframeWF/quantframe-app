@@ -2,7 +2,7 @@ import { TauriTypes } from "$types";
 import { DisplayPlatinum } from "@components/DataDisplay/DisplayPlatinum";
 import { faHandshake } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Badge, Group, Text, Tooltip } from "@mantine/core";
 
 export type ColumnListPriceProps = {
@@ -22,7 +22,7 @@ const getPerTrade = (quantity: number) => {
 };
 
 export function ColumnListPrice({ list_price, quantity = 0, properties }: ColumnListPriceProps) {
-  const useTranslatePerTrade = (key: string) => useTranslateForms(`settings.tabs.live_scraper.item.wtb.fields.quantity_per_trade.${key}`);
+  const translatePerTrade = (key: string) => translateForms(`settings.tabs.live_scraper.item.wtb.fields.quantity_per_trade.${key}`);
 
   const is_bulk = Boolean(properties?.is_bulk);
   const per_trade = is_bulk ? getPerTrade(quantity) : undefined;
@@ -38,14 +38,14 @@ export function ColumnListPrice({ list_price, quantity = 0, properties }: Column
         </Text>
       )}
       {is_batched && (
-        <Tooltip label={useTranslatePerTrade("tooltip")} position="top" withArrow>
+        <Tooltip label={translatePerTrade("tooltip")} position="top" withArrow>
           <Badge
             variant="light"
             color="teal"
             size="lg"
             tt="none"
             leftSection={<FontAwesomeIcon icon={faHandshake} />}
-            aria-label={useTranslatePerTrade("label")}
+            aria-label={translatePerTrade("label")}
           >
             {per_trade}
           </Badge>

@@ -1,5 +1,5 @@
 import { Group, Pagination, Select, Text } from "@mantine/core";
-import { useTranslateCommon } from "@hooks/useTranslate.hook";
+import { translateCommon } from "@hooks/translate.hook";
 
 export type PaginationFooterProps = {
   page: number;
@@ -24,7 +24,7 @@ export function PaginationFooter({
   return (
     <Group grow mt={"md"}>
       <Text>
-        {useTranslateCommon("pagination_total_items", {
+        {translateCommon("pagination_total_items", {
           start,
           end,
           total,

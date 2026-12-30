@@ -1,44 +1,44 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { TauriTypes } from "$types";
-import { useTranslateComponent } from "@hooks/useTranslate.hook";
+import { translateComponent } from "@hooks/translate.hook";
 import { Stack, Tooltip } from "@mantine/core";
 import { faCartShopping, faHandHoldingDollar, faHandshake, faMoneyBillTrendUp, faSackDollar } from "@fortawesome/free-solid-svg-icons";
 import { faMoneyBillTrendDown } from "@icons";
 import { TextTranslate } from "../../Shared/TextTranslate";
 
 export const BarChartFinancialSummary = ({ statistics }: { statistics: TauriTypes.FinancialReport | undefined }) => {
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`bar_chart_financial_summary.${key}`, { ...context }, i18Key);
-  const useTranslateTooltips = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`tooltips.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`bar_chart_financial_summary.${key}`, { ...context }, i18Key);
+  const translateTooltips = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`tooltips.${key}`, { ...context }, i18Key);
   const ExtraComponents = {
     expenseIco: (
-      <Tooltip label={useTranslateTooltips("expense")}>
+      <Tooltip label={translateTooltips("expense")}>
         <FontAwesomeIcon icon={faMoneyBillTrendDown} />
       </Tooltip>
     ),
     revenueIco: (
-      <Tooltip label={useTranslateTooltips("revenue")}>
+      <Tooltip label={translateTooltips("revenue")}>
         <FontAwesomeIcon icon={faMoneyBillTrendUp} />
       </Tooltip>
     ),
     profitIco: (
-      <Tooltip label={useTranslateTooltips("profit")}>
+      <Tooltip label={translateTooltips("profit")}>
         <FontAwesomeIcon icon={faSackDollar} />
       </Tooltip>
     ),
     tradeIco: (
-      <Tooltip label={useTranslateTooltips("trades")}>
+      <Tooltip label={translateTooltips("trades")}>
         <FontAwesomeIcon icon={faHandshake} />
       </Tooltip>
     ),
     purchaseIco: (
-      <Tooltip label={useTranslateTooltips("purchases")}>
+      <Tooltip label={translateTooltips("purchases")}>
         <FontAwesomeIcon icon={faCartShopping} />
       </Tooltip>
     ),
     saleIco: (
-      <Tooltip label={useTranslateTooltips("sales")}>
+      <Tooltip label={translateTooltips("sales")}>
         <FontAwesomeIcon icon={faHandHoldingDollar} />
       </Tooltip>
     ),
@@ -48,12 +48,12 @@ export const BarChartFinancialSummary = ({ statistics }: { statistics: TauriType
     <Stack gap={"xs"}>
       <TextTranslate
         style={{ display: "flex", gap: "4px", alignItems: "center" }}
-        i18nKey={useTranslate("profit", undefined, true)}
+        i18nKey={translate("profit", undefined, true)}
         values={{ expense: statistics?.expenses || 0, revenue: statistics?.revenue || 0, profit: statistics?.total_profit || 0 }}
         components={ExtraComponents}
       />
       <TextTranslate
-        i18nKey={useTranslate("trades", undefined, true)}
+        i18nKey={translate("trades", undefined, true)}
         values={{
           purchases: statistics?.purchases_count || 0,
           sales: statistics?.sale_count || 0,

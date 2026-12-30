@@ -1,10 +1,10 @@
 import api from "@api/index";
-import { createGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
+import { useGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
 
 export const useStockMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) => {
   const hooks = { refetchQueries, setLoadingRows };
 
-  const refreshAuctionsMutation = createGenericMutation(
+  const refreshAuctionsMutation = useGenericMutation(
     {
       mutationFn: () => api.auction.refreshAuctions(),
       successKey: "refresh_auctions",
@@ -13,7 +13,7 @@ export const useStockMutations = ({ refetchQueries, setLoadingRows }: MutationHo
     hooks,
   );
 
-  const deleteAllAuctionsMutation = createGenericMutation(
+  const deleteAllAuctionsMutation = useGenericMutation(
     {
       mutationFn: () => api.auction.deleteAllAuctions(),
       successKey: "delete_all_auctions",
@@ -22,7 +22,7 @@ export const useStockMutations = ({ refetchQueries, setLoadingRows }: MutationHo
     hooks,
   );
 
-  const deleteStockMutation = createGenericMutation(
+  const deleteStockMutation = useGenericMutation(
     {
       mutationFn: (id: string) => api.auction.deleteById(id),
       successKey: "delete_auction",
@@ -31,7 +31,7 @@ export const useStockMutations = ({ refetchQueries, setLoadingRows }: MutationHo
     },
     hooks,
   );
-  const importStockMutation = createGenericMutation(
+  const importStockMutation = useGenericMutation(
     {
       mutationFn: (data: { id: string; bought: number }) => api.auction.importById(data.id, data.bought),
       successKey: "create_stock_riven",

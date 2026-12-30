@@ -1,7 +1,7 @@
 import { Group, Text, Select, Box, Stack } from "@mantine/core";
 import { RivenAttribute, TauriTypes } from "$types";
 import { RivenAttribute as RivenAttributeCon } from "@components/DataDisplay/RivenAttribute";
-import { useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateModals } from "@hooks/translate.hook";
 import { useEffect, useState } from "react";
 
 interface Variant {
@@ -22,15 +22,15 @@ export type ModifiersTabProps = {
 };
 
 export function ModifiersTab({ value }: ModifiersTabProps) {
-  if (!value) return <></>;
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateModals(`riven_details.tabs.modifiers.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateModals(`riven_details.tabs.modifiers.${key}`, { ...context }, i18Key);
 
   const [selectedWeapon, setSelectedWeapon] = useState<Variant | null>(null);
   const [rank, setRank] = useState<number>(0);
 
   useEffect(() => {
+    if (!value) return;
     if (!value.properties.variants) {
       setSelectedWeapon({
         name: "",
@@ -45,17 +45,19 @@ export function ModifiersTab({ value }: ModifiersTabProps) {
     }
   }, [value]);
 
+  if (!value) return <></>;
+
   return (
     <Box>
       <Group justify="space-between" mb="md">
         <Text size="lg" fw={600}>
-          {useTranslate("title")}
+          {translate("title")}
         </Text>
         {value.properties.variants && value.properties.variants.length > 0 && (
           <Group gap="md">
             <Group gap="xs">
               <Select
-                label={useTranslate("labels.weapon")}
+                label={translate("labels.weapon")}
                 size="xs"
                 w={120}
                 data={value.properties.variants?.map((variant) => variant.name) || []}
@@ -69,7 +71,7 @@ export function ModifiersTab({ value }: ModifiersTabProps) {
             </Group>
             <Group gap="xs">
               <Select
-                label={useTranslate("labels.rank")}
+                label={translate("labels.rank")}
                 size="xs"
                 w={80}
                 data={

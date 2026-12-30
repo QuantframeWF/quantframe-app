@@ -2,7 +2,7 @@ import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { ButtonIntervals } from "@components/Shared/ButtonIntervals";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import { Group, Text } from "@mantine/core";
-import { useTranslateCommon } from "../../../hooks/useTranslate.hook";
+import { translateCommon } from "../../../hooks/translate.hook";
 export type ColumnMinMaxPriceProps = {
   i18nKey?: string;
   id: number;
@@ -13,8 +13,8 @@ export type ColumnMinMaxPriceProps = {
 
 export function ColumnMinMaxPrice({ i18nKey, minimum_price, id, onEdit, onUpdate }: ColumnMinMaxPriceProps) {
   // Functions
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateCommon(`datatable_columns.${i18nKey ? i18nKey : `minimum_price`}.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateCommon(`datatable_columns.${i18nKey ? i18nKey : `minimum_price`}.${key}`, { ...context }, i18Key);
   return (
     <Group gap={"sm"} justify="space-between">
       <Text>{minimum_price || "N/A"}</Text>
@@ -28,7 +28,7 @@ export function ColumnMinMaxPrice({ i18nKey, minimum_price, id, onEdit, onUpdate
           }}
         />
         <ActionWithTooltip
-          tooltip={useTranslate("edit_tooltip")}
+          tooltip={translate("edit_tooltip")}
           icon={faEdit}
           onClick={(e) => {
             e.stopPropagation();

@@ -1,6 +1,6 @@
 import { TauriTypes } from "$types";
 import { TooltipIcon } from "@components/Shared/TooltipIcon";
-import { useTranslateCommon, useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateCommon, translateModals } from "@hooks/translate.hook";
 import { Box, Button, Group, NumberInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 export type EditTabProps = {
@@ -11,10 +11,10 @@ export type EditTabProps = {
 
 export function EditTab({ lookup, value, onSave }: EditTabProps) {
   // Translate general
-  const useTranslateTab = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateModals(`riven_details.tabs.edit.${key}`, { ...context }, i18Key);
-  const useTranslateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTab(`fields.${key}`, { ...context }, i18Key);
+  const translateTab = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateModals(`riven_details.tabs.edit.${key}`, { ...context }, i18Key);
+  const translateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTab(`fields.${key}`, { ...context }, i18Key);
   const form = useForm({
     initialValues: value as TauriTypes.UpdateStockRiven,
   });
@@ -33,7 +33,7 @@ export function EditTab({ lookup, value, onSave }: EditTabProps) {
         <NumberInput
           min={0}
           display={ShowField(["stock_riven"])}
-          label={useTranslateFields("bought")}
+          label={translateFields("bought")}
           value={GetProperty("bought") ?? 0}
           onChange={(value) => form.setFieldValue("bought", Number(value))}
         />
@@ -41,28 +41,28 @@ export function EditTab({ lookup, value, onSave }: EditTabProps) {
         <NumberInput
           min={0}
           display={ShowField(["stock_riven"])}
-          label={useTranslateFields("mastery_rank")}
+          label={translateFields("mastery_rank")}
           value={GetProperty("mastery_rank") ?? 0}
           onChange={(value) => form.setFieldValue("mastery_rank", Number(value))}
         />
         <NumberInput
           min={0}
           display={ShowField(["stock_riven"])}
-          label={useTranslateFields("re_rolls")}
+          label={translateFields("re_rolls")}
           value={GetProperty("re_rolls") ?? 0}
           onChange={(value) => form.setFieldValue("re_rolls", Number(value))}
         />
         <NumberInput
           min={-1}
           display={ShowField(["stock_riven"])}
-          label={useTranslateFields("minimum_price")}
+          label={translateFields("minimum_price")}
           value={GetProperty("min_price") ?? 0}
           onChange={(value) => form.setFieldValue("properties.min_price", Number(value))}
-          rightSection={<TooltipIcon label={useTranslateTab("tooltips.minimum_price")} />}
+          rightSection={<TooltipIcon label={translateTab("tooltips.minimum_price")} />}
         />
         <Group mt="md" justify="flex-end">
           <Button type="submit" variant="light" color="blue">
-            {useTranslateCommon("buttons.save.label")}
+            {translateCommon("buttons.save.label")}
           </Button>
         </Group>
       </Box>

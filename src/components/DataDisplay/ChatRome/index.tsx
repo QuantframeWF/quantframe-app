@@ -6,7 +6,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import api from "@api/index";
 import { ChatMessage } from "../ChatMessage";
 import { useEffect, useRef, useState } from "react";
-import { useTranslateComponent } from "@hooks/useTranslate.hook";
+import { translateComponent } from "@hooks/translate.hook";
 import { Loading } from "@components/Shared/Loading";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
 import { useAuthContext } from "@contexts/auth.context";
@@ -54,12 +54,12 @@ export const ChatRome = ({ chat, goBack, disableChat }: ChatRomeProps) => {
   }, [messages, showCount]);
 
   // Translate general
-  const useTranslateChatRome = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`chat_rome.${key}`, { ...context }, i18Key);
-  const useTranslateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateChatRome(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateChatRome(`buttons.${key}`, { ...context }, i18Key);
+  const translateChatRome = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`chat_rome.${key}`, { ...context }, i18Key);
+  const translateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateChatRome(`fields.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateChatRome(`buttons.${key}`, { ...context }, i18Key);
 
   // Methods
   const scrollToBottom = () => viewport?.current!.scrollTo({ top: viewport.current!.scrollHeight, behavior: "smooth" });
@@ -70,7 +70,7 @@ export const ChatRome = ({ chat, goBack, disableChat }: ChatRomeProps) => {
   const handleOnMessage = (newMessage: WFMarketTypes.ChatMessage) => {
     if (newMessage.chat_id != chat.id) return;
     setMessages((msgs) => {
-      let newMsgs = [...msgs];
+      const newMsgs = [...msgs];
       newMsgs.unshift(newMessage);
       return newMsgs;
     });
@@ -91,17 +91,17 @@ export const ChatRome = ({ chat, goBack, disableChat }: ChatRomeProps) => {
     <Paper mt={25}>
       <Group justify="space-between" p={10} style={{ boxShadow: "0px 0px 10px 0px rgba(0,0,0,0.5)", position: "relative" }}>
         <Button leftSection={<FontAwesomeIcon icon={faChevronLeft} />} onClick={goBack}>
-          {useTranslateButtons("back_label")}
+          {translateButtons("back_label")}
         </Button>
         <Text fw={700} c={"blue.7"}>
           {chat.chat_name}
         </Text>
         <Button leftSection={<FontAwesomeIcon icon={faEllipsis} />} onClick={() => setIsOptionsOpen((o) => !o)}>
-          {useTranslateButtons("options.label")}
+          {translateButtons("options.label")}
         </Button>
         <Collapse expanded={isOptionsOpen} style={{ position: "absolute", top: 56, right: 0, width: "100%", zIndex: 100, background: "blue" }}>
           <Paper p={10} radius={0} style={{ background: "blue" }}>
-            <Text>{useTranslateButtons("options.delete")}</Text>
+            <Text>{translateButtons("options.delete")}</Text>
           </Paper>
         </Collapse>
       </Group>
@@ -130,14 +130,14 @@ export const ChatRome = ({ chat, goBack, disableChat }: ChatRomeProps) => {
             disabled={disableChat}
             value={msg}
             onChange={(e) => setMsg(e.currentTarget.value)}
-            error={msg.length > maxMsgLength ? useTranslateFields("message.too_long") : undefined}
+            error={msg.length > maxMsgLength ? translateFields("message.too_long") : undefined}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 sendMessage.mutateAsync(msg);
               }
             }}
-            placeholder={useTranslateFields("message.placeholder")}
+            placeholder={translateFields("message.placeholder")}
             maxRows={5}
           ></Textarea>
           <Button
@@ -148,7 +148,7 @@ export const ChatRome = ({ chat, goBack, disableChat }: ChatRomeProps) => {
             w={"10%"}
             onClick={() => sendMessage.mutateAsync(msg)}
           >
-            {useTranslateButtons("send_label")}
+            {translateButtons("send_label")}
           </Button>
         </Paper>
       </Stack>

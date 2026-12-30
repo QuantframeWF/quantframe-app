@@ -3,7 +3,7 @@ import { SelectTradableItem } from "@components/Forms/SelectTradableItem";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { useAppContext } from "@contexts/app.context";
 import { faShoppingCart } from "@fortawesome/free-solid-svg-icons";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Box, BoxProps, Group, NumberInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 
@@ -22,12 +22,12 @@ export function CreateItemForm({ hide_quantity, hide_sub_type, idField, hide_bou
   const { settings } = useAppContext();
 
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`create_item.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`create_item.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
 
   // User form
   const form = useForm({
@@ -62,15 +62,15 @@ export function CreateItemForm({ hide_quantity, hide_sub_type, idField, hide_bou
             display={hide_quantity ? "none" : ""}
             w={100}
             required
-            label={useTranslateFormFields("quantity.label")}
-            placeholder={useTranslateFormFields("quantity.placeholder")}
+            label={translateFormFields("quantity.label")}
+            placeholder={translateFormFields("quantity.placeholder")}
             value={form.values.quantity}
             onChange={(event) => form.setFieldValue("quantity", Number(event))}
-            error={form.errors.quantity && useTranslateFormFields("quantity.error")}
+            error={form.errors.quantity && translateFormFields("quantity.error")}
             radius="md"
             rightSection={
               <ActionWithTooltip
-                tooltip={useTranslateButtons(
+                tooltip={translateButtons(
                   `add.tooltip.${settings?.live_scraper.general.report_to_wfm ? "description_with_report" : "description_without_report"}`,
                 )}
                 icon={faShoppingCart}
@@ -89,15 +89,15 @@ export function CreateItemForm({ hide_quantity, hide_sub_type, idField, hide_bou
             display={hide_bought ? "none" : ""}
             w={100}
             required
-            label={useTranslateFormFields("bought.label")}
-            placeholder={useTranslateFormFields("bought.placeholder")}
+            label={translateFormFields("bought.label")}
+            placeholder={translateFormFields("bought.placeholder")}
             value={form.values.bought}
             onChange={(event) => form.setFieldValue("bought", Number(event))}
-            error={form.errors.bought && useTranslateFormFields("bought.error")}
+            error={form.errors.bought && translateFormFields("bought.error")}
             radius="md"
             rightSection={
               <ActionWithTooltip
-                tooltip={useTranslateButtons(
+                tooltip={translateButtons(
                   `add.tooltip.${settings?.live_scraper.general.report_to_wfm ? "description_with_report" : "description_without_report"}`,
                 )}
                 icon={faShoppingCart}

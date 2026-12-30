@@ -5,7 +5,7 @@ import { useAppContext } from "@contexts/app.context";
 import { useAuthContext } from "@contexts/auth.context";
 import { faGear, faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useTranslateCommon, useTranslateComponent, useTranslateEnums } from "@hooks/useTranslate.hook";
+import { translateCommon, translateComponent, translateEnums } from "@hooks/translate.hook";
 import { Avatar, Button, Group, Indicator, Menu, Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
@@ -18,40 +18,40 @@ export function UserMenu() {
   const { settings, app_error, setLang } = useAppContext();
 
   // Translate general
-  const useTranslateUserMenu = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`user_menu.${key}`, { ...context }, i18Key);
-  const useTranslateUserStatus = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateEnums(`user_status.${key}`, { ...context }, i18Key);
-  const useTranslateErrors = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateUserMenu(`errors.${key}`, { ...context }, i18Key);
-  const useTranslateSuccess = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateUserMenu(`success.${key}`, { ...context }, i18Key);
-  const useTranslatePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateUserMenu(`prompts.${key}`, { ...context }, i18Key);
+  const translateUserMenu = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`user_menu.${key}`, { ...context }, i18Key);
+  const translateUserStatus = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateEnums(`user_status.${key}`, { ...context }, i18Key);
+  const translateErrors = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateUserMenu(`errors.${key}`, { ...context }, i18Key);
+  const translateSuccess = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateUserMenu(`success.${key}`, { ...context }, i18Key);
+  const translatePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateUserMenu(`prompts.${key}`, { ...context }, i18Key);
 
   // Mutations
   const logOutMutation = useMutation({
     mutationFn: () => api.auth.logout(),
     onSuccess: (u) => {
-      notifications.show({ title: useTranslateSuccess("logout.title"), message: useTranslateSuccess("logout.message"), color: "green.7" });
+      notifications.show({ title: translateSuccess("logout.title"), message: translateSuccess("logout.message"), color: "green.7" });
       SendTauriDataEvent(TauriTypes.Events.UpdateUser, TauriTypes.EventOperations.SET, u);
     },
-    onError: () => notifications.show({ title: useTranslateErrors("logout.title"), message: useTranslateErrors("logout.message"), color: "red.7" }),
+    onError: () => notifications.show({ title: translateErrors("logout.title"), message: translateErrors("logout.message"), color: "red.7" }),
   });
   const updateSettingsMutation = useMutation({
     mutationFn: (s: TauriTypes.Settings) => api.app.updateSettings(s),
     onSuccess: () => {
       notifications.show({
-        title: useTranslateCommon("notifications.update_settings.success.title"),
-        message: useTranslateCommon("notifications.update_settings.success.message"),
+        title: translateCommon("notifications.update_settings.success.title"),
+        message: translateCommon("notifications.update_settings.success.message"),
         color: "green.7",
       });
     },
     onError: (e) => {
       console.error(e);
       notifications.show({
-        title: useTranslateCommon("notifications.update_settings.error.title"),
-        message: useTranslateCommon("notifications.update_settings.error.message", e),
+        title: translateCommon("notifications.update_settings.error.title"),
+        message: translateCommon("notifications.update_settings.error.message", e),
         color: "red.7",
       });
     },
@@ -121,7 +121,7 @@ export function UserMenu() {
         {!IsConnected() && (
           <Group mt="xs" grow>
             <Text ta={"center"} size="lg" c="red.7" fw={700}>
-              {useTranslateErrors("connection_websocket_error")}
+              {translateErrors("connection_websocket_error")}
             </Text>
           </Group>
         )}
@@ -140,14 +140,14 @@ export function UserMenu() {
                 onClick={() => api.user.set_status(status)}
               >
                 <Text tt="uppercase" fw={500}>
-                  {useTranslateUserStatus(status)}
+                  {translateUserStatus(status)}
                 </Text>
               </Button>
             ))}
           </Group>
         )}
         <Menu.Divider />
-        <Menu.Label>{useTranslateUserMenu("items.app_label")}</Menu.Label>
+        <Menu.Label>{translateUserMenu("items.app_label")}</Menu.Label>
         <Menu.Item
           leftSection={<FontAwesomeIcon icon={faGear} />}
           onClick={() => {
@@ -169,7 +169,7 @@ export function UserMenu() {
             });
           }}
         >
-          {useTranslateUserMenu("items.settings")}
+          {translateUserMenu("items.settings")}
         </Menu.Item>
         <Menu.Item
           disabled={!IsAuthenticated()}
@@ -177,14 +177,14 @@ export function UserMenu() {
           onClick={() => {
             if (!IsAuthenticated()) return;
             modals.openConfirmModal({
-              title: useTranslatePrompt("logout.title"),
-              children: <Text size="sm">{useTranslatePrompt("logout.message")}</Text>,
-              labels: { confirm: useTranslatePrompt("logout.confirm"), cancel: useTranslatePrompt("logout.cancel") },
+              title: translatePrompt("logout.title"),
+              children: <Text size="sm">{translatePrompt("logout.message")}</Text>,
+              labels: { confirm: translatePrompt("logout.confirm"), cancel: translatePrompt("logout.cancel") },
               onConfirm: async () => logOutMutation.mutateAsync(),
             });
           }}
         >
-          {useTranslateUserMenu("items.logout")}
+          {translateUserMenu("items.logout")}
         </Menu.Item>
       </Menu.Dropdown>
     </Menu>

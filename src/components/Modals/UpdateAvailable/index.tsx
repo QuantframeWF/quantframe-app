@@ -1,4 +1,4 @@
-import { useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateModals } from "@hooks/translate.hook";
 import { Box, Button, Group, Progress, ScrollAreaAutosize, Stack, Text } from "@mantine/core";
 import { RichTextEditor } from "@mantine/tiptap";
 import { relaunch } from "@tauri-apps/plugin-process";
@@ -17,7 +17,7 @@ export interface UpdateAvailableModalProps {
 }
 
 export function UpdateAvailableModal({ is_manual, download_url, updater, new_version, context }: UpdateAvailableModalProps) {
-  const useTranslateModal = (key: string, ctx?: Record<string, any>, raw?: boolean) => useTranslateModals(`update_available.${key}`, ctx, raw);
+  const translateModal = (key: string, ctx?: Record<string, any>, raw?: boolean) => translateModals(`update_available.${key}`, ctx, raw);
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(0);
@@ -80,12 +80,13 @@ export function UpdateAvailableModal({ is_manual, download_url, updater, new_ver
                   setContentLength(event.data.contentLength || 0);
                   contentLength = event.data.contentLength;
                   break;
-                case "Progress":
+                case "Progress": {
                   downloaded += event.data.chunkLength;
                   const progress = contentLength ? Math.round((downloaded / contentLength) * 100) : 0;
                   setDownloadProgress(progress);
                   setDownloaded(downloaded);
                   break;
+                }
                 case "Finished":
                   setDownloadProgress(100);
                   setIsDownloading(false);
@@ -95,7 +96,7 @@ export function UpdateAvailableModal({ is_manual, download_url, updater, new_ver
             await relaunch();
           }}
         >
-          {is_manual ? useTranslateModal("buttons.download_manual") : useTranslateModal("buttons.download")}
+          {is_manual ? translateModal("buttons.download_manual") : translateModal("buttons.download")}
         </Button>
         <Button
           disabled={isDownloading}
@@ -103,7 +104,7 @@ export function UpdateAvailableModal({ is_manual, download_url, updater, new_ver
             open(`https://github.com/Kenya-DK/quantframe-react/releases/tag/v${updater?.version || new_version}`);
           }}
         >
-          {useTranslateModal("buttons.read_more")}
+          {translateModal("buttons.read_more")}
         </Button>
       </Group>
     </Box>

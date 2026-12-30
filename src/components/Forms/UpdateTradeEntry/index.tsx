@@ -1,5 +1,5 @@
 import { Box, Divider, Group, Text } from "@mantine/core";
-import { useTranslateCommon, useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateCommon, translateForms } from "@hooks/translate.hook";
 import { TauriTypes } from "$types";
 import { useQuery } from "@tanstack/react-query";
 import api from "@api/index";
@@ -12,10 +12,10 @@ export type UpdateTradeEntryProps = {
 };
 export function UpdateTradeEntry({ values, onUpdate }: UpdateTradeEntryProps) {
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`trade_entry_update.${key}`, { ...context }, i18Key);
-  const useTranslateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`fields.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`trade_entry_update.${key}`, { ...context }, i18Key);
+  const translateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`fields.${key}`, { ...context }, i18Key);
 
   const { data } = useQuery({
     queryKey: ["trade_entry", values && values.length === 1 ? values[0] : null],
@@ -29,15 +29,15 @@ export function UpdateTradeEntry({ values, onUpdate }: UpdateTradeEntryProps) {
     <Box w={"100%"}>
       <Group justify="space-between" mb={"md"}>
         {data && <ItemName value={data} />}
-        {!data && <Text>{useTranslate("title", { count: values?.length || 0 })}</Text>}
+        {!data && <Text>{translate("title", { count: values?.length || 0 })}</Text>}
       </Group>
       <Divider />
       <DynamicForm<TauriTypes.UpdateTradeEntry>
         key={data && values?.length === 1 ? `id-${values[0]}` : "multi"}
         value={formValue}
         items={[
-          { field: "price", type: "number", label: useTranslateFields("price_label"), props: { min: 0 } },
-          { field: "tags", type: "tagsinput", label: useTranslateFields("tags_label") },
+          { field: "price", type: "number", label: translateFields("price_label"), props: { min: 0 } },
+          { field: "tags", type: "tagsinput", label: translateFields("tags_label") },
         ]}
         onSubmit={(values) => {
           const payload = { ...values };
@@ -45,7 +45,7 @@ export function UpdateTradeEntry({ values, onUpdate }: UpdateTradeEntryProps) {
           if (!Array.isArray(payload.tags) || payload.tags.length === 0) delete payload.tags;
           onUpdate(payload);
         }}
-        confirmLabel={useTranslateCommon("buttons.save.label")}
+        confirmLabel={translateCommon("buttons.save.label")}
       />
     </Box>
   );

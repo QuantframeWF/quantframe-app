@@ -1,5 +1,5 @@
 import { Box } from "@mantine/core";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { TauriTypes } from "$types";
 import { TooltipIcon } from "@components/Shared/TooltipIcon";
 import { SelectItemTags } from "../SelectItemTags";
@@ -12,12 +12,12 @@ export type CreateCategorySummaryProps = {
 
 export function CreateCategorySummary({ value, onSubmit }: CreateCategorySummaryProps) {
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`create_category_summary.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateButton = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`create_category_summary.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateButton = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
 
   return (
     <Box w={"100%"}>
@@ -32,12 +32,12 @@ export function CreateCategorySummary({ value, onSubmit }: CreateCategorySummary
               {
                 field: "icon",
                 type: "text",
-                props: { rightSection: <TooltipIcon label={useTranslateFormFields("icon.tooltip")} /> },
+                props: { rightSection: <TooltipIcon label={translateFormFields("icon.tooltip")} /> },
               },
               {
                 field: "name",
                 type: "text",
-                props: { rightSection: <TooltipIcon label={useTranslateFormFields("name.tooltip")} /> },
+                props: { rightSection: <TooltipIcon label={translateFormFields("name.tooltip")} /> },
               },
               {
                 field: "tags",
@@ -49,7 +49,7 @@ export function CreateCategorySummary({ value, onSubmit }: CreateCategorySummary
           },
         ]}
         onSubmit={onSubmit}
-        confirmLabel={useTranslateButton("submit.label")}
+        confirmLabel={translateButton("submit.label")}
       />
     </Box>
   );

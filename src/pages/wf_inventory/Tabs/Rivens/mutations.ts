@@ -1,11 +1,11 @@
 import { TauriTypes } from "$types";
 import api from "@api/index";
-import { createGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
+import { useGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
 
 export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) => {
   const hooks = { refetchQueries, setLoadingRows };
 
-  const createMutation = createGenericMutation(
+  const createMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.CreateStockRiven) => api.stock_riven.create(data),
       successKey: "create_stock_riven",

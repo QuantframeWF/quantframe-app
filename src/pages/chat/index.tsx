@@ -8,7 +8,7 @@ import { useAuthContext } from "@contexts/auth.context";
 import { faRefresh, faTrash, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { Avatar, Container, Divider, Grid, Group, Indicator, ScrollArea, SimpleGrid, Stack, Text, Tooltip } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 import { useEffect, useState } from "react";
@@ -32,24 +32,24 @@ export default function ChatPage() {
   });
 
   // Translate general
-  const useTranslateTabOrder = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`chat.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabOrder(`buttons.${key}`, { ...context }, i18Key);
-  const useTranslateErrors = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabOrder(`errors.${key}`, { ...context }, i18Key);
-  const useTranslateSuccess = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabOrder(`success.${key}`, { ...context }, i18Key);
-  const useTranslateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabOrder(`prompts.${key}`, { ...context }, i18Key);
+  const translateTabOrder = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`chat.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabOrder(`buttons.${key}`, { ...context }, i18Key);
+  const translateErrors = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabOrder(`errors.${key}`, { ...context }, i18Key);
+  const translateSuccess = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabOrder(`success.${key}`, { ...context }, i18Key);
+  const translateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabOrder(`prompts.${key}`, { ...context }, i18Key);
 
   const [activeChat, setActiveChat] = useState<WFMarketTypes.ChatData | undefined>(undefined);
   // Queries
   const { paginationQuery, refetchQueries, updateChatData } = useChatQueries({ queryData });
   // Queries
-  const { deleteMutation } = useMutations({ useTranslateSuccess, useTranslateErrors, refetchQueries, setLoadingRows: () => {} });
+  const { deleteMutation } = useMutations({ translateSuccess, translateErrors, refetchQueries, setLoadingRows: () => {} });
   // Queries
-  const { OpenDeleteModal } = useModals({ deleteMutation, useTranslateBasePrompt });
+  const { OpenDeleteModal } = useModals({ deleteMutation, translateBasePrompt });
 
   const handleOnMessage = (message: WFMarketTypes.ChatMessage) => {
     if (message.requirer_refresh) return refetchQueries();
@@ -81,7 +81,7 @@ export default function ChatPage() {
             rightSection={
               <Group gap={5}>
                 <ActionWithTooltip
-                  tooltip={useTranslateButtons("refresh_tooltip")}
+                  tooltip={translateButtons("refresh_tooltip")}
                   icon={faRefresh}
                   color={"green.7"}
                   actionProps={{ size: "sm" }}
@@ -91,7 +91,7 @@ export default function ChatPage() {
                   }}
                 />
                 <ActionWithTooltip
-                  tooltip={useTranslateButtons("delete_all_tooltip")}
+                  tooltip={translateButtons("delete_all_tooltip")}
                   icon={faTrashCan}
                   color={"red.7"}
                   actionProps={{ size: "sm" }}
@@ -154,7 +154,7 @@ export default function ChatPage() {
                               }
                             </Stack>
                             <ActionWithTooltip
-                              tooltip={useTranslateButtons("delete_tooltip")}
+                              tooltip={translateButtons("delete_tooltip")}
                               color="red.7"
                               icon={faTrash}
                               onClick={(e) => {
@@ -167,7 +167,7 @@ export default function ChatPage() {
                       )}
                     </Grid>
                   )}
-                  footerLeft={<TimerStamp text={useTranslateTabOrder("chat_item.last_update")} date={new Date(chat.last_update)} />}
+                  footerLeft={<TimerStamp text={translateTabOrder("chat_item.last_update")} date={new Date(chat.last_update)} />}
                 />
               ))}
             </SimpleGrid>

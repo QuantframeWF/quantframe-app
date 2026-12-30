@@ -1,7 +1,7 @@
 import { Group, MantineSize, TextProps, useMantineTheme } from "@mantine/core";
 import { ItemWithMeta } from "$types";
 import { TextTranslate } from "../../Shared/TextTranslate";
-import { useTranslateCommon } from "@hooks/useTranslate.hook";
+import { translateCommon } from "@hooks/translate.hook";
 import { DisplaySettings, GetItemDisplay, GetSubTypeDisplay } from "@utils/helper";
 import { useCacheContext } from "@contexts/cache.context";
 import { memo } from "react";
@@ -43,7 +43,7 @@ export const ItemName = memo(function ItemName({ color, size, hideQuantity, valu
       <TextTranslate
         color={color}
         size={size}
-        i18nKey={useTranslateCommon("item_name.value", undefined, true)}
+        i18nKey={translateCommon("item_name.value", undefined, true)}
         values={{
           name: GetItemDisplay(value, tradableItems || [], weapons || []),
           sub_type: GetSubTypeDisplay(value, "<rank><variant><subtype><amber_stars><cyan_stars>", { ...DEFAULT_SETTINGS, ...displaySettings }),

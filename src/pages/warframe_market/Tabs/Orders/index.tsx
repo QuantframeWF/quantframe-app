@@ -20,7 +20,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
-import { useTranslateCommon, useTranslateEnums, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateCommon, translateEnums, translatePages } from "@hooks/translate.hook";
 import { ActionIcon, Box, Divider, Group, Image, Rating, ScrollArea, Select, SimpleGrid, Tooltip, useMantineTheme } from "@mantine/core";
 import { upperFirst } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
@@ -46,16 +46,16 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
   const theme = useMantineTheme();
   const [deletingOrders, setDeletingOrders] = useState<{ current: number; total: number }>({ current: 0, total: 0 });
   // Translate general
-  const useTranslateTabOrder = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`warframe_market.tabs.orders.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabOrder(`buttons.${key}`, { ...context }, i18Key);
-  const useTranslateOrderType = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateEnums(`order_type.${key}`, { ...context }, i18Key);
-  const useTranslateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabOrder(`prompts.${key}`, { ...context }, i18Key);
-  const useTranslateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabOrder(`fields.${key}`, { ...context }, i18Key);
+  const translateTabOrder = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`warframe_market.tabs.orders.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabOrder(`buttons.${key}`, { ...context }, i18Key);
+  const translateOrderType = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateEnums(`order_type.${key}`, { ...context }, i18Key);
+  const translateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabOrder(`prompts.${key}`, { ...context }, i18Key);
+  const translateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabOrder(`fields.${key}`, { ...context }, i18Key);
 
   // Queries
   const { refetchQueries, paginationQuery, statusCountsQuery } = useOrderQueries({ queryData, isActive });
@@ -71,7 +71,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
   const { OpenDeleteAllModal, OpenInfoModal, OpenDeleteModal, OpenBlacklistModal, HandleModalOrder } = useStockModals({
     createStockMutation,
     sellStockMutation,
-    useTranslateBasePrompt,
+    translateBasePrompt,
     deleteStockMutation,
     deleteAllOrdersMutation,
     blacklistOrderMutation,
@@ -94,7 +94,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
         rightSection={
           <Group gap={5}>
             <ActionWithTooltip
-              tooltip={useTranslateButtons("refresh_tooltip")}
+              tooltip={translateButtons("refresh_tooltip")}
               icon={faRefresh}
               color={"green.7"}
               actionProps={{ size: "sm" }}
@@ -105,7 +105,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
               }}
             />
             <ActionWithTooltip
-              tooltip={useTranslateButtons("delete_all_tooltip")}
+              tooltip={translateButtons("delete_all_tooltip")}
               icon={faTrashCan}
               color={"red.7"}
               actionProps={{ size: "sm" }}
@@ -139,10 +139,10 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
                 }}
                 text={
                   <TextTranslate
-                    i18nKey={useTranslateTabOrder(`status`)}
+                    i18nKey={translateTabOrder(`status`)}
                     size="lg"
                     values={{
-                      type: useTranslateOrderType(`${key}`),
+                      type: translateOrderType(`${key}`),
                       total: count[0],
                       platinum: count[1],
                       profit: count[2].toFixed(2),
@@ -150,7 +150,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
                     td={key == queryData.order_type ? "line-through" : ""}
                     components={{
                       profitIco: (
-                        <Tooltip label={useTranslateTabOrder("tooltip_profit")}>
+                        <Tooltip label={translateTabOrder("tooltip_profit")}>
                           <FontAwesomeIcon icon={faSackDollar} />
                         </Tooltip>
                       ),
@@ -165,7 +165,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
             value={queryData.sort_by}
             allowDeselect={false}
             onChange={(value) => setQueryData((prev) => ({ ...prev, sort_by: value || "platinum" }))}
-            data={["created_at", "platinum", "updated_at", "order_type"].map((key) => ({ label: useTranslateCommon(`sort_by.${key}`), value: key }))}
+            data={["created_at", "platinum", "updated_at", "order_type"].map((key) => ({ label: translateCommon(`sort_by.${key}`), value: key }))}
             size="xs"
           />
           <ActionIcon
@@ -195,20 +195,20 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
                 fw: 700,
                 color: "white",
                 onClick: () => {
-                  let name = order?.properties?.name || "Unknown Item";
+                  const name = order?.properties?.name || "Unknown Item";
                   navigator.clipboard.writeText(name);
                   notifications.show({
-                    title: useTranslateCommon("notifications.copy_to_clipboard.title"),
-                    message: useTranslateCommon("notifications.copy_to_clipboard.message", { message: name }),
+                    title: translateCommon("notifications.copy_to_clipboard.title"),
+                    message: translateCommon("notifications.copy_to_clipboard.message", { message: name }),
                     color: "green.7",
                   });
                 },
-                i18nKey: useTranslateTabOrder("order_card.header_left"),
+                i18nKey: translateTabOrder("order_card.header_left"),
                 values: { name: order?.properties?.name || "Unknown Item", mod_name: "" },
               }}
               headerRight={{
                 fz: "lg",
-                i18nKey: useTranslateTabOrder("order_card.header_right", undefined, true),
+                i18nKey: translateTabOrder("order_card.header_right", undefined, true),
                 values: {
                   quantity: order.quantity,
                 },
@@ -229,7 +229,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
                       {order.rank != undefined && (
                         <TextTranslate
                           size="lg"
-                          i18nKey={useTranslateFields("mod_rank", undefined, true)}
+                          i18nKey={translateFields("mod_rank", undefined, true)}
                           values={{ mod_rank: order.rank, mod_max_rank: order.properties?.t_type?.maxRank || "?" }}
                         />
                       )}
@@ -252,7 +252,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
                       {order.subtype && (
                         <TextTranslate
                           size="lg"
-                          i18nKey={useTranslateFields("subtype", undefined, true)}
+                          i18nKey={translateFields("subtype", undefined, true)}
                           values={{ sub_type: order.subtype ? `${upperFirst(order.subtype)}` : "" }}
                         />
                       )}
@@ -262,7 +262,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
               )}
               footerLeft={{
                 fz: "lg",
-                i18nKey: useTranslateTabOrder("order_card.footer_left"),
+                i18nKey: translateTabOrder("order_card.footer_left"),
                 values: {
                   price: order.platinum,
                 },
@@ -270,7 +270,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
               footerRight={
                 <Group gap={3}>
                   <ActionWithTooltip
-                    tooltip={useTranslateButtons("sell_manual." + (order.type == WFMarketTypes.OrderType.Buy ? "buy_tooltip" : "sell_tooltip"))}
+                    tooltip={translateButtons("sell_manual." + (order.type == WFMarketTypes.OrderType.Buy ? "buy_tooltip" : "sell_tooltip"))}
                     icon={faPen}
                     loading={loadingRows.includes(`${order.id}`)}
                     color={"blue.7"}
@@ -282,7 +282,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
                     }}
                   />
                   <ActionWithTooltip
-                    tooltip={useTranslateButtons("sell_auto." + (order.type == WFMarketTypes.OrderType.Buy ? "buy_tooltip" : "sell_tooltip"))}
+                    tooltip={translateButtons("sell_auto." + (order.type == WFMarketTypes.OrderType.Buy ? "buy_tooltip" : "sell_tooltip"))}
                     icon={faCartShopping}
                     loading={loadingRows.includes(`${order.id}`)}
                     color={"green.7"}
@@ -290,7 +290,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
                     iconProps={{ size: "xs" }}
                     onClick={(e) => {
                       e.stopPropagation();
-                      let temp = { ...order };
+                      const temp = { ...order };
                       temp.quantity = 1;
                       switch (temp.type) {
                         case WFMarketTypes.OrderType.Buy:
@@ -303,7 +303,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
                     }}
                   />
                   <ActionWithTooltip
-                    tooltip={useTranslateButtons("info_tooltip")}
+                    tooltip={translateButtons("info_tooltip")}
                     icon={faInfoCircle}
                     color={"blue.7"}
                     actionProps={{ size: "sm" }}
@@ -314,7 +314,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
                     }}
                   />
                   <ActionWithTooltip
-                    tooltip={useTranslateButtons("blacklist_tooltip")}
+                    tooltip={translateButtons("blacklist_tooltip")}
                     icon={faBan}
                     loading={loadingRows.includes(`${order.id}`)}
                     color={"orange.7"}
@@ -326,7 +326,7 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
                     }}
                   />
                   <ActionWithTooltip
-                    tooltip={useTranslateButtons("delete_tooltip")}
+                    tooltip={translateButtons("delete_tooltip")}
                     icon={faTrashCan}
                     loading={loadingRows.includes(`${order.id}`)}
                     color={"red.7"}

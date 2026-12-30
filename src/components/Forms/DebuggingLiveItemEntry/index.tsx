@@ -2,7 +2,7 @@ import { TauriTypes } from "$types";
 import { SelectTradableItem } from "@components/Forms/SelectTradableItem";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { faBan, faPen, faPlus } from "@fortawesome/free-solid-svg-icons";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Box, BoxProps, Group, MultiSelect, NumberInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 
@@ -24,12 +24,12 @@ const OPERATION_OPTIONS = [
 
 export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initialValues, isEditing, onCancel }: DebuggingLiveItemEntryFormProps) {
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`debugging_live_item_entry.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`debugging_live_item_entry.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
 
   // Form
   const form = useForm<TauriTypes.DebuggingLiveItemEntry>({
@@ -46,11 +46,11 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
       order_type: initialValues?.order_type || "closed",
     },
     validate: {
-      wfm_url: (value) => (value.length === 0 ? useTranslateFormFields("wfm_url.error") : null),
-      priority: (value) => (value < 0 ? useTranslateFormFields("priority.error") : null),
-      buy_quantity: (value) => (value < 0 ? useTranslateFormFields("buy_quantity.error") : null),
-      sell_quantity: (value) => (value < 0 ? useTranslateFormFields("sell_quantity.error") : null),
-      operations: (value) => (value.length === 0 ? useTranslateFormFields("operation.error") : null),
+      wfm_url: (value) => (value.length === 0 ? translateFormFields("wfm_url.error") : null),
+      priority: (value) => (value < 0 ? translateFormFields("priority.error") : null),
+      buy_quantity: (value) => (value < 0 ? translateFormFields("buy_quantity.error") : null),
+      sell_quantity: (value) => (value < 0 ? translateFormFields("sell_quantity.error") : null),
+      operations: (value) => (value.length === 0 ? translateFormFields("operation.error") : null),
     },
   });
 
@@ -73,8 +73,8 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
           />
           {/* Stock ID */}
           <NumberInput
-            label={useTranslateFormFields("stock_id.label")}
-            placeholder={useTranslateFormFields("stock_id.placeholder")}
+            label={translateFormFields("stock_id.label")}
+            placeholder={translateFormFields("stock_id.placeholder")}
             value={form.values.stock_id || undefined}
             onChange={(value) => form.setFieldValue("stock_id", value ? Number(value) : null)}
             error={form.errors.stock_id}
@@ -83,8 +83,8 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
           />
           {/* Wish List ID */}
           <NumberInput
-            label={useTranslateFormFields("wish_list_id.label")}
-            placeholder={useTranslateFormFields("wish_list_id.placeholder")}
+            label={translateFormFields("wish_list_id.label")}
+            placeholder={translateFormFields("wish_list_id.placeholder")}
             value={form.values.wish_list_id || undefined}
             onChange={(value) => form.setFieldValue("wish_list_id", value ? Number(value) : null)}
             error={form.errors.wish_list_id}
@@ -94,8 +94,8 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
           {/* Priority */}
           <NumberInput
             required
-            label={useTranslateFormFields("priority.label")}
-            placeholder={useTranslateFormFields("priority.placeholder")}
+            label={translateFormFields("priority.label")}
+            placeholder={translateFormFields("priority.placeholder")}
             value={form.values.priority}
             onChange={(value) => form.setFieldValue("priority", Number(value))}
             error={form.errors.priority}
@@ -106,8 +106,8 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
         <Group gap="md" align="end">
           {/* Buy Quantity */}
           <NumberInput
-            label={useTranslateFormFields("buy_quantity.label")}
-            placeholder={useTranslateFormFields("buy_quantity.placeholder")}
+            label={translateFormFields("buy_quantity.label")}
+            placeholder={translateFormFields("buy_quantity.placeholder")}
             value={form.values.buy_quantity}
             onChange={(value) => form.setFieldValue("buy_quantity", Number(value))}
             error={form.errors.buy_quantity}
@@ -117,8 +117,8 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
 
           {/* Sell Quantity */}
           <NumberInput
-            label={useTranslateFormFields("sell_quantity.label")}
-            placeholder={useTranslateFormFields("sell_quantity.placeholder")}
+            label={translateFormFields("sell_quantity.label")}
+            placeholder={translateFormFields("sell_quantity.placeholder")}
             value={form.values.sell_quantity}
             onChange={(value) => form.setFieldValue("sell_quantity", Number(value))}
             error={form.errors.sell_quantity}
@@ -129,8 +129,8 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
           {/* Operation */}
           <MultiSelect
             required
-            label={useTranslateFormFields("operation.label")}
-            placeholder={useTranslateFormFields("operation.placeholder")}
+            label={translateFormFields("operation.label")}
+            placeholder={translateFormFields("operation.placeholder")}
             data={OPERATION_OPTIONS}
             value={form.values.operations}
             onChange={(value) => form.setFieldValue("operations", value)}
@@ -140,7 +140,7 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
 
           {/* Submit Button */}
           <ActionWithTooltip
-            tooltip={isEditing ? useTranslateButtons("edit.tooltip") : useTranslateButtons("add.tooltip")}
+            tooltip={isEditing ? translateButtons("edit.tooltip") : translateButtons("add.tooltip")}
             icon={isEditing ? faPen : faPlus}
             color={isEditing ? "blue.7" : "green.7"}
             onClick={() => {}}
@@ -150,7 +150,7 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
             }}
           />
           {isEditing && onCancel && (
-            <ActionWithTooltip tooltip={useTranslateButtons("cancel.tooltip")} icon={faBan} color="gray.5" onClick={onCancel} />
+            <ActionWithTooltip tooltip={translateButtons("cancel.tooltip")} icon={faBan} color="gray.5" onClick={onCancel} />
           )}
         </Group>
       </form>

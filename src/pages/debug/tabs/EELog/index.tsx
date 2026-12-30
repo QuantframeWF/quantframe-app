@@ -1,5 +1,5 @@
 import { Box, Checkbox, Group, Paper } from "@mantine/core";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { useState } from "react";
 import { DataTable } from "mantine-datatable";
 import classes from "../../Debug.module.css";
@@ -14,10 +14,10 @@ import { faDownload } from "@fortawesome/free-solid-svg-icons";
 interface EELogPanelProps {}
 export const EELogPanel = ({}: EELogPanelProps) => {
   // Translate general
-  const useTranslateTabLogging = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`debug.tabs.ee_log.${key}`, { ...context }, i18Key);
-  const useTranslateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabLogging(`datatable.columns.${key}`, { ...context }, i18Key);
+  const translateTabLogging = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`debug.tabs.ee_log.${key}`, { ...context }, i18Key);
+  const translateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabLogging(`datatable.columns.${key}`, { ...context }, i18Key);
 
   // States For DataGrid
   const [queryData, setQueryData] = useState<TauriTypes.EELogControllerGetListParams>({
@@ -39,7 +39,7 @@ export const EELogPanel = ({}: EELogPanelProps) => {
         rightSection={
           <Group gap={3}>
             <ActionWithTooltip
-              tooltip={useTranslateTabLogging("export_json_tooltip")}
+              tooltip={translateTabLogging("export_json_tooltip")}
               icon={faDownload}
               actionProps={{ size: "sm" }}
               iconProps={{ size: "xs" }}
@@ -51,7 +51,7 @@ export const EELogPanel = ({}: EELogPanelProps) => {
           <Paper p={"sm"} mt={"md"}>
             <Group>
               <Checkbox
-                label={useTranslateTabLogging("hide_empty")}
+                label={translateTabLogging("hide_empty")}
                 checked={queryData.hide_empty || false}
                 onChange={(e) => setQueryData((prev) => ({ ...prev, hide_empty: e.currentTarget.checked }))}
               />
@@ -83,8 +83,8 @@ export const EELogPanel = ({}: EELogPanelProps) => {
         }}
         columns={[
           { accessor: "index", title: "#", width: 60 },
-          { accessor: "line", title: useTranslateDataGridColumns("line") },
-          { accessor: "date", title: useTranslateDataGridColumns("date"), width: 200 },
+          { accessor: "line", title: translateDataGridColumns("line") },
+          { accessor: "date", title: translateDataGridColumns("date"), width: 200 },
         ]}
       />
     </Box>

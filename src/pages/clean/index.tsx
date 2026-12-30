@@ -1,5 +1,5 @@
 import { Text } from "@mantine/core";
-import { useTranslateCommon } from "@hooks/useTranslate.hook";
+import { translateCommon } from "@hooks/translate.hook";
 
 import { ProcessTradePopup } from "@components/Popups/ProcessTrade";
 
@@ -13,7 +13,7 @@ export default function CleanPage() {
   const type = urlParams.get("type") || "process_trade";
   return (
     <>
-      {components[type as keyof typeof components] ? components[type as keyof typeof components]() : <Text>{useTranslateCommon("not_found")}</Text>}
+      {components[type as keyof typeof components] ? components[type as keyof typeof components]() : <Text>{translateCommon("not_found")}</Text>}
     </>
   );
 }

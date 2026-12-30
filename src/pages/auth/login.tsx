@@ -3,7 +3,7 @@ import api, { SendTauriDataEvent } from "@api/index";
 import { LogInForm } from "@components/Forms/LogIn";
 import { TextTranslate } from "@components/Shared/TextTranslate";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
-import { useTranslateContexts, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateContexts, translatePages } from "@hooks/translate.hook";
 import { Center, Progress } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useMutation } from "@tanstack/react-query";
@@ -19,33 +19,33 @@ export default function LoginPage() {
   const [banned_reason, setBannedReason] = useState<string | undefined>(undefined);
 
   // Translate general
-  const useTranslatePage = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`auth.${key}`, { ...context }, i18Key);
-  const useTranslateErrors = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePage(`errors.${key}`, { ...context }, i18Key);
-  const useTranslateSuccess = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePage(`success.${key}`, { ...context }, i18Key);
-  const useTranslateProgress = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePage(`progress.${key}`, { ...context }, i18Key);
+  const translatePage = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`auth.${key}`, { ...context }, i18Key);
+  const translateErrors = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePage(`errors.${key}`, { ...context }, i18Key);
+  const translateSuccess = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePage(`success.${key}`, { ...context }, i18Key);
+  const translateProgress = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePage(`progress.${key}`, { ...context }, i18Key);
 
   // Mutations
   const logInMutation = useMutation({
     mutationFn: (data: { email: string; password: string }) => {
       setInterval(0);
-      setProgressText(useTranslateProgress("logging_in"));
+      setProgressText(translateProgress("logging_in"));
       return api.auth.login(data.email, data.password);
     },
     onSuccess: async (u) => {
       if (!u) return;
       setIsBanned(u.qf_banned);
       if (u.qf_banned)
-        return notifications.show({ title: useTranslateErrors("login.title"), message: useTranslateErrors("login.banned"), color: "red.7" });
+        return notifications.show({ title: translateErrors("login.title"), message: translateErrors("login.banned"), color: "red.7" });
       if (!u.verification)
-        return notifications.show({ title: useTranslateErrors("login.title"), message: useTranslateErrors("login.verification"), color: "red.7" });
+        return notifications.show({ title: translateErrors("login.title"), message: translateErrors("login.verification"), color: "red.7" });
       setBannedReason(u.qf_banned_reason);
       notifications.show({
-        title: useTranslateSuccess("login.title"),
-        message: useTranslateSuccess("login.message", { name: u.wfm_username }),
+        title: translateSuccess("login.title"),
+        message: translateSuccess("login.message", { name: u.wfm_username }),
         color: "green.7",
       });
       SendTauriDataEvent(TauriTypes.Events.UpdateUser, TauriTypes.EventOperations.SET, u);
@@ -55,8 +55,8 @@ export default function LoginPage() {
       console.error(err);
       const { type } = err.properties as any;
       return notifications.show({
-        title: useTranslateErrors("login.title"),
-        message: type ? useTranslateErrors(`login.${type}`) : err.cause,
+        title: translateErrors("login.title"),
+        message: type ? translateErrors(`login.${type}`) : err.cause,
         color: "red.7",
         autoClose: false,
       });
@@ -65,7 +65,7 @@ export default function LoginPage() {
 
   const handleStartupProgress = (data: { i18n_key: string; values?: { [key: string]: any } }) => {
     setInterval((prev) => prev + 1);
-    setProgressText(useTranslateContexts(`app.${data.i18n_key}`, data.values));
+    setProgressText(translateContexts(`app.${data.i18n_key}`, data.values));
   };
 
   useTauriEvent(TauriTypes.Events.OnStartingUp, handleStartupProgress, []);
@@ -84,7 +84,7 @@ export default function LoginPage() {
                 </Progress.Section>
               </Progress.Root>
             )}
-            {is_banned && <TextTranslate i18nKey={useTranslateErrors("login.ban_reason")} values={{ reason: banned_reason || "" }} />}
+            {is_banned && <TextTranslate i18nKey={translateErrors("login.ban_reason")} values={{ reason: banned_reason || "" }} />}
           </>
         }
       />

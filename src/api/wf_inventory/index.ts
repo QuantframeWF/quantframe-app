@@ -1,3 +1,5 @@
+// Module methods below call TanStack hooks directly from render.
+/* eslint-disable react-hooks/rules-of-hooks */
 import { TauriTypes } from "$types";
 import { useMutation } from "@tanstack/react-query";
 import { TauriClient } from "..";

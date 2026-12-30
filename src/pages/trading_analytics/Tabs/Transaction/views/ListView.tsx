@@ -3,7 +3,7 @@ import { ItemName } from "@components/DataDisplay/ItemName";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { faHammer, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
-import { useTranslateCommon, useTranslateEnums, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateCommon, translateEnums, translatePages } from "@hooks/translate.hook";
 import { getSafePage } from "@utils/helper";
 import { Group, NumberFormatter, Text } from "@mantine/core";
 import dayjs from "dayjs";
@@ -47,14 +47,14 @@ export function ListView({
   onEdit,
   onDelete,
 }: ListViewProps) {
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`trading_analytics.${key}`, { ...context }, i18Key);
-  const useTranslateTabItem = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`tabs.transaction.${key}`, { ...context }, i18Key);
-  const useTranslateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
-  const useTranslateTransactionItemType = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateEnums(`item_type.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`trading_analytics.${key}`, { ...context }, i18Key);
+  const translateTabItem = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`tabs.transaction.${key}`, { ...context }, i18Key);
+  const translateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
+  const translateTransactionItemType = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateEnums(`item_type.${key}`, { ...context }, i18Key);
 
   return (
     <DataTable
@@ -83,51 +83,51 @@ export function ListView({
       columns={[
         {
           accessor: "item_name",
-          title: useTranslateCommon("item_name.title"),
+          title: translateCommon("item_name.title"),
           sortable: true,
           width: 250,
           render: (row) => <ItemName color="gray.4" size="md" value={row} />,
         },
         {
           accessor: "item_type",
-          title: useTranslateDataGridColumns("item_type"),
+          title: translateDataGridColumns("item_type"),
           sortable: true,
           render: ({ item_type }) => (
             <Text data-color-mode="text" data-item-type={item_type}>
-              {useTranslateTransactionItemType(item_type)}
+              {translateTransactionItemType(item_type)}
             </Text>
           ),
         },
         {
           accessor: "user_name",
-          title: useTranslateDataGridColumns("user_name"),
+          title: translateDataGridColumns("user_name"),
           sortable: true,
         },
         {
           accessor: "quantity",
-          title: useTranslateCommon("datatable_columns.quantity.title"),
+          title: translateCommon("datatable_columns.quantity.title"),
           sortable: true,
         },
         {
           accessor: "price",
-          title: useTranslateDataGridColumns("price"),
+          title: translateDataGridColumns("price"),
           sortable: true,
         },
         {
           accessor: "profit",
-          title: useTranslateDataGridColumns("profit"),
+          title: translateDataGridColumns("profit"),
           sortable: true,
           render: ({ profit }) => (profit ? <Text c={profit >= 0 ? "green.7" : "red.7"}>{profit.toFixed(2)}</Text> : <Text>N/A</Text>),
         },
         {
           accessor: "credits",
-          title: useTranslateDataGridColumns("credits"),
+          title: translateDataGridColumns("credits"),
           sortable: true,
           render: ({ credits }) => <NumberFormatter value={credits} thousandSeparator="," thousandsGroupStyle="thousand" />,
         },
         {
           accessor: "created_at",
-          title: useTranslateDataGridColumns("created_at"),
+          title: translateDataGridColumns("created_at"),
           sortable: true,
           render: ({ created_at }) => {
             return <Text>{dayjs(created_at).format("DD.MM.YYYY HH:mm")}</Text>;
@@ -135,12 +135,12 @@ export function ListView({
         },
         {
           accessor: "actions",
-          title: useTranslateCommon("datatable_columns.actions.title"),
+          title: translateCommon("datatable_columns.actions.title"),
           width: 75,
           render: (row) => (
             <Group gap={3}>
               <ActionWithTooltip
-                tooltip={useTranslateCommon("datatable_columns.actions.buttons.edit_tooltip")}
+                tooltip={translateCommon("datatable_columns.actions.buttons.edit_tooltip")}
                 icon={faHammer}
                 loading={loadingRows.includes(`${row.id}`)}
                 iconProps={{ size: "xs" }}
@@ -151,7 +151,7 @@ export function ListView({
                 }}
               />
               <ActionWithTooltip
-                tooltip={useTranslateCommon("datatable_columns.actions.buttons.delete_tooltip")}
+                tooltip={translateCommon("datatable_columns.actions.buttons.delete_tooltip")}
                 icon={faTrash}
                 color="red"
                 loading={loadingRows.includes(`${row.id}`)}

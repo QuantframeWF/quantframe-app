@@ -1,13 +1,13 @@
 import { TauriTypes, WFMarketTypes } from "$types";
 import api from "@api/index";
 import { useAppContext } from "@contexts/app.context";
-import { createGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
+import { useGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
 
 export const useStockMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) => {
   const hooks = { refetchQueries, setLoadingRows };
   const { settings } = useAppContext();
 
-  const refreshOrdersMutation = createGenericMutation(
+  const refreshOrdersMutation = useGenericMutation(
     {
       mutationFn: () => api.order.refreshOrders(),
       successKey: "refresh_orders",
@@ -16,7 +16,7 @@ export const useStockMutations = ({ refetchQueries, setLoadingRows }: MutationHo
     hooks,
   );
 
-  const deleteAllOrdersMutation = createGenericMutation(
+  const deleteAllOrdersMutation = useGenericMutation(
     {
       mutationFn: (order_type?: WFMarketTypes.OrderType) => api.order.deleteAllOrders(order_type),
       successKey: "delete_all_orders",
@@ -25,7 +25,7 @@ export const useStockMutations = ({ refetchQueries, setLoadingRows }: MutationHo
     hooks,
   );
 
-  const createStockMutation = createGenericMutation(
+  const createStockMutation = useGenericMutation(
     {
       mutationFn: (data: WFMarketTypes.Order) =>
         api.stock_item.create(
@@ -44,7 +44,7 @@ export const useStockMutations = ({ refetchQueries, setLoadingRows }: MutationHo
     hooks,
   );
 
-  const sellStockMutation = createGenericMutation(
+  const sellStockMutation = useGenericMutation(
     {
       mutationFn: (data: WFMarketTypes.Order) =>
         api.stock_item.sell(
@@ -65,7 +65,7 @@ export const useStockMutations = ({ refetchQueries, setLoadingRows }: MutationHo
     hooks,
   );
 
-  const deleteStockMutation = createGenericMutation(
+  const deleteStockMutation = useGenericMutation(
     {
       mutationFn: (id: string) => api.order.deleteById(id),
       successKey: "delete_order",
@@ -75,7 +75,7 @@ export const useStockMutations = ({ refetchQueries, setLoadingRows }: MutationHo
     hooks,
   );
 
-  const blacklistOrderMutation = createGenericMutation(
+  const blacklistOrderMutation = useGenericMutation(
     {
       mutationFn: async (order: WFMarketTypes.Order) => {
         if (!settings) throw new Error("Settings are not loaded");

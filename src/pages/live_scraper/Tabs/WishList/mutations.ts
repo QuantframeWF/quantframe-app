@@ -1,11 +1,11 @@
 import { TauriTypes } from "$types";
 import api from "@api/index";
-import { createGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
+import { useGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
 
 export const useWishListMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) => {
   const hooks = { refetchQueries, setLoadingRows };
 
-  const exportMutation = createGenericMutation(
+  const exportMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.WishListControllerGetListParams) => api.wish_list.exportJson(data),
       successKey: "export_data",
@@ -14,7 +14,7 @@ export const useWishListMutations = ({ refetchQueries, setLoadingRows }: Mutatio
     },
     hooks
   );
-  const createMutation = createGenericMutation(
+  const createMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.CreateWishListItem) => api.wish_list.create(data),
       successKey: "create_wish_list",
@@ -24,7 +24,7 @@ export const useWishListMutations = ({ refetchQueries, setLoadingRows }: Mutatio
     hooks
   );
 
-  const updateMutation = createGenericMutation(
+  const updateMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.UpdateWishListItem) => api.wish_list.update(data),
       successKey: "update_wish_list",
@@ -34,7 +34,7 @@ export const useWishListMutations = ({ refetchQueries, setLoadingRows }: Mutatio
     },
     hooks
   );
-  const updateMultipleMutation = createGenericMutation(
+  const updateMultipleMutation = useGenericMutation(
     {
       mutationFn: (data: { ids: number[]; input: TauriTypes.UpdateWishListItem }) => api.wish_list.updateMultiple(data.ids, data.input),
       successKey: "update_wish_list",
@@ -45,7 +45,7 @@ export const useWishListMutations = ({ refetchQueries, setLoadingRows }: Mutatio
     },
     hooks
   );
-  const deleteMutation = createGenericMutation(
+  const deleteMutation = useGenericMutation(
     {
       mutationFn: (id: number) => api.wish_list.delete(id),
       successKey: "delete_wish_list",
@@ -55,7 +55,7 @@ export const useWishListMutations = ({ refetchQueries, setLoadingRows }: Mutatio
     },
     hooks
   );
-  const deleteMultipleMutation = createGenericMutation(
+  const deleteMultipleMutation = useGenericMutation(
     {
       mutationFn: (ids: number[]) => api.wish_list.deleteMultiple(ids),
       successKey: "delete_wish_list",
@@ -66,7 +66,7 @@ export const useWishListMutations = ({ refetchQueries, setLoadingRows }: Mutatio
     },
     hooks
   );
-  const boughtMutation = createGenericMutation(
+  const boughtMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.BoughtWishListItem) => api.wish_list.bought(data),
       successKey: "bought_wish_list",

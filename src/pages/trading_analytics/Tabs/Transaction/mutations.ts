@@ -1,11 +1,11 @@
 import { TauriTypes } from "$types";
 import api from "@api/index";
-import { createGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
+import { useGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
 
 export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) => {
   const hooks = { refetchQueries, setLoadingRows };
 
-  const exportMutation = createGenericMutation(
+  const exportMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.TransactionControllerGetListParams) => api.transaction.exportJson(data),
       successKey: "export_data",
@@ -15,7 +15,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks,
   );
 
-  const updateMutation = createGenericMutation(
+  const updateMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.UpdateTransaction) => api.transaction.update(data),
       successKey: "update_transaction",
@@ -26,7 +26,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks,
   );
 
-  const deleteMutation = createGenericMutation(
+  const deleteMutation = useGenericMutation(
     {
       mutationFn: (id: number) => api.transaction.delete(id),
       successKey: "delete_transaction",
@@ -37,7 +37,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks,
   );
 
-  const deleteMultipleMutation = createGenericMutation(
+  const deleteMultipleMutation = useGenericMutation(
     {
       mutationFn: (ids: number[]) => api.transaction.deleteBulk(ids),
       successKey: "delete_transaction",
@@ -49,7 +49,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks,
   );
 
-  const calculateTaxMutation = createGenericMutation(
+  const calculateTaxMutation = useGenericMutation(
     {
       mutationFn: () => api.transaction.calculateTax(),
       successKey: "calculate_tax_transaction",

@@ -1,10 +1,10 @@
 import { TauriTypes } from "$types";
 import api from "@api/index";
-import { createGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
+import { useGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
 
 export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) => {
   const hooks = { refetchQueries, setLoadingRows };
-  const exportMutation = createGenericMutation(
+  const exportMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.TradeEntryControllerGetListParams) => api.trade_entry.exportJson(data),
       successKey: "export_data",
@@ -13,7 +13,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     },
     hooks
   );
-  const createMutation = createGenericMutation(
+  const createMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.CreateTradeEntry) => api.trade_entry.create(data),
       successKey: "create_trade_entry",
@@ -23,7 +23,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks
   );
 
-  const createMultipleMutation = createGenericMutation(
+  const createMultipleMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.CreateTradeEntry[]) => api.trade_entry.createMultiple(data),
       successKey: "create_trade_entry",
@@ -34,7 +34,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks
   );
 
-  const updateMutation = createGenericMutation(
+  const updateMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.UpdateTradeEntry) => api.trade_entry.update(data),
       successKey: "update_trade_entry",
@@ -45,7 +45,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks
   );
 
-  const updateMultipleMutation = createGenericMutation(
+  const updateMultipleMutation = useGenericMutation(
     {
       mutationFn: (data: { ids: number[]; input: TauriTypes.UpdateTradeEntry }) => api.trade_entry.updateMultiple(data.ids, data.input),
       successKey: "update_trade_entry",
@@ -57,7 +57,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks
   );
 
-  const deleteMutation = createGenericMutation(
+  const deleteMutation = useGenericMutation(
     {
       mutationFn: (id: number) => api.trade_entry.delete(id),
       successKey: "delete_trade_entry",
@@ -68,7 +68,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks
   );
 
-  const deleteMultipleMutation = createGenericMutation(
+  const deleteMultipleMutation = useGenericMutation(
     {
       mutationFn: (ids: number[]) => api.trade_entry.deleteMultiple(ids),
       successKey: "delete_trade_entry",

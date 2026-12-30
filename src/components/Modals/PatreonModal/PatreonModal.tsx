@@ -2,7 +2,7 @@ import { Button, Text, Container, Group, Stack, Title, Badge, Card, Divider, The
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowUpRightFromSquare, faHeart, faCrown, faRocket, faStar } from "@fortawesome/free-solid-svg-icons";
 import { open } from "@tauri-apps/plugin-shell";
-import { useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateModals } from "@hooks/translate.hook";
 import classes from "./PatreonModal.module.css";
 import { TauriTypes } from "$types";
 import { ContextModalProps } from "@mantine/modals";
@@ -22,10 +22,10 @@ export type PatreonModalProps = {
 
 export function PatreonModal({ innerProps: { user, is_dev } }: ContextModalProps<PatreonModalProps>) {
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateModals(`patreon_modal.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`buttons.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateModals(`patreon_modal.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`buttons.${key}`, { ...context }, i18Key);
 
   const OpenPatreonLink = () => {
     open(
@@ -45,11 +45,11 @@ export function PatreonModal({ innerProps: { user, is_dev } }: ContextModalProps
           </ThemeIcon>
           <Stack gap={4} align="center">
             <Title order={1} className={classes.mainTitle}>
-              {useTranslate("title")}
+              {translate("title")}
             </Title>
             <Badge variant="gradient" gradient={{ from: "#ff424d", to: "#ff7b54", deg: 45 }} size="lg" className={classes.premiumBadge}>
               <FontAwesomeIcon icon={faCrown} style={{ marginRight: 8 }} />
-              {useTranslate("premium_content")}
+              {translate("premium_content")}
             </Badge>
           </Stack>
         </Group>
@@ -58,7 +58,7 @@ export function PatreonModal({ innerProps: { user, is_dev } }: ContextModalProps
         <Card shadow="xl" radius="lg" padding="xl" className={classes.descriptionCard} withBorder>
           <Stack gap="md" align="center">
             <Text size="lg" ta="center" className={classes.description}>
-              {useTranslate("description")}
+              {translate("description")}
             </Text>
 
             <Divider w="60%" className={classes.gradientDivider} />
@@ -68,7 +68,7 @@ export function PatreonModal({ innerProps: { user, is_dev } }: ContextModalProps
                 <FontAwesomeIcon icon={faStar} />
               </ThemeIcon>
               <Text size="sm" c="dimmed">
-                {useTranslate("join_the_community")}
+                {translate("join_the_community")}
               </Text>
               <ThemeIcon size="sm" color="orange" variant="light">
                 <FontAwesomeIcon icon={faStar} />
@@ -87,13 +87,13 @@ export function PatreonModal({ innerProps: { user, is_dev } }: ContextModalProps
               leftSection={<FontAwesomeIcon icon={faRocket} />}
               rightSection={<FontAwesomeIcon icon={faArrowUpRightFromSquare} />}
             >
-              {useTranslateButtons("info")}
+              {translateButtons("info")}
             </Button>
           </Group>
 
           <Group justify="center" gap="md">
             <Text size="sm" c="dimmed" className={classes.linkText}>
-              {useTranslate("link_your_account")}
+              {translate("link_your_account")}
             </Text>
             <Button
               variant="subtle"
@@ -102,7 +102,7 @@ export function PatreonModal({ innerProps: { user, is_dev } }: ContextModalProps
               rightSection={<FontAwesomeIcon icon={faArrowUpRightFromSquare} />}
               className={classes.secondaryButton}
             >
-              {useTranslateButtons("link")}
+              {translateButtons("link")}
             </Button>
           </Group>
         </Stack>

@@ -9,7 +9,8 @@ type Props = {
   children?: React.ReactNode;
 };
 const AuthenticatedGate: React.FC<Props> = ({ children = undefined, exclude = false, RenderError = undefined, goTo }) => {
-  const isAuthenticated: boolean = exclude ? !useIsAuthenticated() : useIsAuthenticated();
+  const authenticated = useIsAuthenticated();
+  const isAuthenticated: boolean = exclude ? !authenticated : authenticated;
   if (!isAuthenticated) {
     if (goTo) return <Navigate to={goTo} />;
     if (RenderError) return <RenderError />;

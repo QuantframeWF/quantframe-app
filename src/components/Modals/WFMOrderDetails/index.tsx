@@ -1,7 +1,7 @@
 import { Box, Container, Divider, Group, Tabs } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import api from "@api/index";
-import { useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateModals } from "@hooks/translate.hook";
 import { OverviewTab } from "./Tabs/index";
 import { Loading } from "@components/Shared/Loading";
 import { ItemName } from "../../DataDisplay/ItemName";
@@ -15,11 +15,11 @@ export function WFMOrderDetailsModal({ value }: WFMOrderDetailsModalProps) {
     queryFn: () => api.order.getById(value),
   });
 
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateModals(`wfm_order_details.${key}`, { ...context }, i18Key);
-  const useTranslateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => useTranslate(`tabs.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateModals(`wfm_order_details.${key}`, { ...context }, i18Key);
+  const translateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => translate(`tabs.${key}`, { ...context }, i18Key);
 
-  const tabs = [{ label: useTranslateTabs("overview.title"), component: <OverviewTab value={data} />, id: "overview" }];
+  const tabs = [{ label: translateTabs("overview.title"), component: <OverviewTab value={data} />, id: "overview" }];
   return (
     <Container size={"100%"} p={0}>
       {!data && (

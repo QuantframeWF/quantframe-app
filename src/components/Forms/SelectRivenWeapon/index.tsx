@@ -1,7 +1,7 @@
 import { TauriTypes } from "$types";
 import api from "@api/index";
 import { TokenSearchSelect } from "@components/Forms/TokenSearchSelect";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Group } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -21,10 +21,10 @@ export function SelectRivenWeapon({ value, onChange, description }: SelectRivenW
   const [items, setItems] = useState<SelectCacheRivenWeapon[]>([]);
 
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`select_riven_weapon.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`fields.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`select_riven_weapon.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`fields.${key}`, { ...context }, i18Key);
 
   // Fetch data from rust side
   const { data } = useQuery({
@@ -56,8 +56,8 @@ export function SelectRivenWeapon({ value, onChange, description }: SelectRivenW
         autoSelectOnBlur
         selectFirstOptionOnChange
         required
-        label={useTranslateFormFields("weapon.label")}
-        placeholder={useTranslateFormFields("weapon.placeholder")}
+        label={translateFormFields("weapon.label")}
+        placeholder={translateFormFields("weapon.placeholder")}
         description={description}
         data={items}
         searchKeys={["label"]}

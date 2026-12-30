@@ -1,5 +1,5 @@
 import { TauriTypes } from "$types";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { Box, Center, Text, useMantineTheme } from "@mantine/core";
 import dayjs from "dayjs";
 import { useMemo } from "react";
@@ -12,8 +12,8 @@ export type ChartViewProps = {
 
 export function ChartView({ transactions, height = "65vh" }: ChartViewProps) {
   const theme = useMantineTheme();
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`trading_analytics.tabs.transaction.chart.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`trading_analytics.tabs.transaction.chart.${key}`, { ...context }, i18Key);
 
   const { labels, revenue, expenses, cumulative } = useMemo(() => {
     const byDay = new Map<string, { revenue: number; expenses: number }>();
@@ -40,7 +40,7 @@ export function ChartView({ transactions, height = "65vh" }: ChartViewProps) {
   if (labels.length === 0) {
     return (
       <Center h={height}>
-        <Text c="dimmed">{useTranslate("no_data")}</Text>
+        <Text c="dimmed">{translate("no_data")}</Text>
       </Center>
     );
   }
@@ -58,7 +58,7 @@ export function ChartView({ transactions, height = "65vh" }: ChartViewProps) {
             datasets: [
               {
                 type: "bar",
-                label: useTranslate("revenue"),
+                label: translate("revenue"),
                 data: revenue,
                 backgroundColor: theme.colors.teal[6],
                 borderRadius: 4,
@@ -66,7 +66,7 @@ export function ChartView({ transactions, height = "65vh" }: ChartViewProps) {
               },
               {
                 type: "bar",
-                label: useTranslate("expenses"),
+                label: translate("expenses"),
                 data: expenses,
                 backgroundColor: theme.colors.red[7],
                 borderRadius: 4,
@@ -74,7 +74,7 @@ export function ChartView({ transactions, height = "65vh" }: ChartViewProps) {
               },
               {
                 type: "line",
-                label: useTranslate("cumulative_profit"),
+                label: translate("cumulative_profit"),
                 data: cumulative,
                 borderColor: theme.colors.blue[4],
                 backgroundColor: theme.colors.blue[4],
@@ -108,13 +108,13 @@ export function ChartView({ transactions, height = "65vh" }: ChartViewProps) {
                 position: "left",
                 ticks: { color: tickColor },
                 grid: { color: gridColor },
-                title: { display: true, text: useTranslate("amount"), color: tickColor },
+                title: { display: true, text: translate("amount"), color: tickColor },
               },
               y1: {
                 position: "right",
                 ticks: { color: tickColor },
                 grid: { drawOnChartArea: false },
-                title: { display: true, text: useTranslate("cumulative_profit"), color: tickColor },
+                title: { display: true, text: translate("cumulative_profit"), color: tickColor },
               },
             },
           } as any

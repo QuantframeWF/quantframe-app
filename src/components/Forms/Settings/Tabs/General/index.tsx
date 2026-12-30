@@ -1,6 +1,6 @@
 import { TauriTypes } from "$types";
 import api, { SendTauriEvent } from "@api/index";
-import { useTranslateCommon, useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateCommon, translateForms } from "@hooks/translate.hook";
 import { Box, Button, Group, Select, Stack, Text } from "@mantine/core";
 import { UseFormReturnType } from "@mantine/form";
 import { modals } from "@mantine/modals";
@@ -30,14 +30,14 @@ const languages = [
 export const GeneralPanel = ({ form }: GeneralPanelProps) => {
   const [defaultSettings, setDefaultSettings] = useState<TauriTypes.Settings | null>(null);
 
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`settings.tabs.general.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateFormButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
-  const useTranslateFormPrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`prompt.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`settings.tabs.general.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateFormButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateFormPrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`prompt.${key}`, { ...context }, i18Key);
 
   useEffect(() => {
     api.app.getDefaultSettings().then(setDefaultSettings).catch(console.error);
@@ -49,9 +49,9 @@ export const GeneralPanel = ({ form }: GeneralPanelProps) => {
 
   const handleReset = () => {
     modals.openConfirmModal({
-      title: useTranslateFormPrompt("reset_settings.title"),
-      children: <Text size="sm">{useTranslateFormPrompt("reset_settings.message")}</Text>,
-      labels: { confirm: useTranslateFormButtons("prompt_reset_label"), cancel: useTranslateCommon("buttons.cancel.label") },
+      title: translateFormPrompt("reset_settings.title"),
+      children: <Text size="sm">{translateFormPrompt("reset_settings.message")}</Text>,
+      labels: { confirm: translateFormButtons("prompt_reset_label"), cancel: translateCommon("buttons.cancel.label") },
       confirmProps: { color: "red" },
       onConfirm: async () => {
         const defaults = await api.app.getDefaultSettings();
@@ -69,8 +69,8 @@ export const GeneralPanel = ({ form }: GeneralPanelProps) => {
           <Select
             allowDeselect={false}
             w={150}
-            label={useTranslateFormFields("language.label")}
-            placeholder={useTranslateFormFields("language.placeholder")}
+            label={translateFormFields("language.label")}
+            placeholder={translateFormFields("language.placeholder")}
             data={languages}
             {...form.getInputProps("lang")}
             radius="md"
@@ -78,7 +78,7 @@ export const GeneralPanel = ({ form }: GeneralPanelProps) => {
         </Group>
         {isDefaultSettings() && (
           <Button onClick={handleReset} color="red.7" pos={"absolute"} bottom={55} right={45}>
-            {useTranslateFormButtons("reset_settings_label")}
+            {translateFormButtons("reset_settings_label")}
           </Button>
         )}
       </Stack>

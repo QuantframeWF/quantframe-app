@@ -1,5 +1,5 @@
 import { Box, Button, Collapse, JsonInput } from "@mantine/core";
-import { useTranslateCommon, useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateCommon, translateForms } from "@hooks/translate.hook";
 import { TauriTypes } from "$types";
 import { DateTimePicker } from "@mantine/dates";
 import dayjs from "dayjs";
@@ -15,10 +15,10 @@ export type UpdateTransactionProps = {
 };
 
 function PropertiesField({ value, onChange }: { value: any; onChange: (value: any) => void }) {
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`update_transaction.${key}`, { ...context }, i18Key);
-  const useTranslateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`update_transaction.${key}`, { ...context }, i18Key);
+  const translateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
 
   const [text, setText] = useState<string>(value ? JSON.stringify(value, null, 2) : "");
   const [show, setShow] = useState<boolean>(false);
@@ -26,13 +26,13 @@ function PropertiesField({ value, onChange }: { value: any; onChange: (value: an
   return (
     <>
       <Button mt="md" onClick={() => setShow((prev) => !prev)}>
-        {show ? useTranslateForm("buttons.hide_properties.label") : useTranslateForm("buttons.show_properties.label")}
+        {show ? translateForm("buttons.hide_properties.label") : translateForm("buttons.show_properties.label")}
       </Button>
       <Collapse expanded={show}>
         <JsonInput
-          label={useTranslateFields("properties.label")}
-          description={useTranslateFields("properties.description")}
-          placeholder={useTranslateFields("properties.placeholder")}
+          label={translateFields("properties.label")}
+          description={translateFields("properties.description")}
+          placeholder={translateFields("properties.placeholder")}
           value={text}
           onChange={(event) => {
             setText(event);
@@ -53,8 +53,8 @@ function PropertiesField({ value, onChange }: { value: any; onChange: (value: an
 }
 
 export function UpdateTransaction({ value, onSubmit }: UpdateTransactionProps) {
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`update_transaction.fields.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`update_transaction.fields.${key}`, { ...context }, i18Key);
 
   return (
     <Box w={"100%"}>
@@ -70,9 +70,9 @@ export function UpdateTransaction({ value, onSubmit }: UpdateTransactionProps) {
             type: "custom",
             render: ({ value, onChange }) => (
               <DateTimePicker
-                label={useTranslateFormFields("created_at.label")}
-                description={useTranslateFormFields("created_at.description")}
-                placeholder={useTranslateFormFields("created_at.placeholder")}
+                label={translateFormFields("created_at.label")}
+                description={translateFormFields("created_at.description")}
+                placeholder={translateFormFields("created_at.placeholder")}
                 value={value ? new Date(value) : null}
                 onChange={(event) => onChange(event ? dayjs(event).utc().toISOString() : undefined)}
                 radius="md"
@@ -87,7 +87,7 @@ export function UpdateTransaction({ value, onSubmit }: UpdateTransactionProps) {
           },
         ]}
         onSubmit={(values) => onSubmit(values as TauriTypes.UpdateTransaction)}
-        confirmLabel={useTranslateCommon("buttons.save.label")}
+        confirmLabel={translateCommon("buttons.save.label")}
       />
     </Box>
   );

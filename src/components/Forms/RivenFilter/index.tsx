@@ -1,5 +1,5 @@
 import { Group, Box, Button, Collapse, Switch, Grid, NumberInput, Stack } from "@mantine/core";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { useForm } from "@mantine/form";
 import { TauriTypes } from "$types";
 import { MinMax } from "@components/Forms/MinMax";
@@ -12,12 +12,12 @@ export type RivenFilterProps = {
 
 export function RivenFilter({ value, onSubmit }: RivenFilterProps) {
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`riven_filter.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`riven_filter.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
 
   // User form
   const form = useForm({
@@ -37,7 +37,7 @@ export function RivenFilter({ value, onSubmit }: RivenFilterProps) {
       >
         <Group gap="md">
           <Switch
-            label={useTranslateFormFields("enabled.label")}
+            label={translateFormFields("enabled.label")}
             checked={form.values.enabled}
             onChange={(event) => form.setFieldValue("enabled", event.currentTarget.checked)}
           />
@@ -46,13 +46,13 @@ export function RivenFilter({ value, onSubmit }: RivenFilterProps) {
           <Grid>
             <Grid.Col span={6}>
               <MinMax
-                label={useTranslateFormFields("re_rolls.label")}
+                label={translateFormFields("re_rolls.label")}
                 value={form.values.re_rolls}
                 onChange={(re_rolls) => form.setFieldValue("re_rolls", re_rolls)}
               />
-              <MinMax label={useTranslateFormFields("rank.label")} value={form.values.rank} onChange={(rank) => form.setFieldValue("rank", rank)} />
+              <MinMax label={translateFormFields("rank.label")} value={form.values.rank} onChange={(rank) => form.setFieldValue("rank", rank)} />
               <MinMax
-                label={useTranslateFormFields("mastery_rank.label")}
+                label={translateFormFields("mastery_rank.label")}
                 maxAllowed={16}
                 minAllowed={7}
                 value={form.values.mastery_rank}
@@ -62,13 +62,13 @@ export function RivenFilter({ value, onSubmit }: RivenFilterProps) {
             <Grid.Col span={6}>
               <Group gap="md">
                 <Switch
-                  label={useTranslateFormFields("required_negative.label")}
+                  label={translateFormFields("required_negative.label")}
                   checked={form.values.required_negative}
                   onChange={(event) => form.setFieldValue("required_negative", event.currentTarget.checked)}
                 />
               </Group>
               <NumberInput
-                label={useTranslateFormFields("similarity.label")}
+                label={translateFormFields("similarity.label")}
                 placeholder="0"
                 value={form.values.similarity || 0}
                 min={0}
@@ -99,7 +99,7 @@ export function RivenFilter({ value, onSubmit }: RivenFilterProps) {
         </Collapse>
         {form.isDirty() && (
           <Button mt={15} type="submit" color="blue" radius="md" fullWidth>
-            {useTranslateButtons("save.label")}
+            {translateButtons("save.label")}
           </Button>
         )}
       </form>

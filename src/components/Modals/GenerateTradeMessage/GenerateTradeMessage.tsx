@@ -1,7 +1,7 @@
 import { ItemWithMeta, TauriTypes } from "$types";
 import api from "@api/index";
 import { faBook, faCopy, faPlus, faSave, faTrash } from "@fortawesome/free-solid-svg-icons";
-import { useTranslateCommon, useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateCommon, translateModals } from "@hooks/translate.hook";
 import { Autocomplete, Box, Divider, Grid, Group, Image, Select, Stack, Tabs, Text, TextInput, Title } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { upperFirst } from "@mantine/hooks";
@@ -46,12 +46,12 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
   // Fetch settings from rust side
   const { data: settings, refetch } = api.app.get_settings();
 
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateModals(`generate_trade_message.${key}`, { ...context }, i18Key);
-  const useTranslateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateTitle = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`titles.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateModals(`generate_trade_message.${key}`, { ...context }, i18Key);
+  const translateFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`fields.${key}`, { ...context }, i18Key);
+  const translateTitle = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`titles.${key}`, { ...context }, i18Key);
 
   // State
   const [messagePreview, setMessagePreview] = useState<string>("");
@@ -61,34 +61,34 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
   const [selectedTemplate, setSelectedTemplate] = useState<TauriTypes.SaveTemplateSetting | null>(null);
 
   const ValidateLength = (candidate: string, message: string) => {
-    let totalLength = candidate.length + message.length;
+    const totalLength = candidate.length + message.length;
     return totalLength <= MAX_LENGTH;
   };
 
   useEffect(() => {
     const generateMessages = async () => {
-      let template = form.values.template;
+      const template = form.values.template;
       const displaySettings = form.values.displaySettings;
       const newItems = await GetChatLinkNameMultiple(items, displaySettings);
       let keys: string[] = [];
-      for (let val of newItems) keys = [...keys, ...Object.keys(val)];
+      for (const val of newItems) keys = [...keys, ...Object.keys(val)];
       setAvailableKeys(Array.from(new Set(keys)));
 
       let message = form.values.prefix;
       if (form.values.groupByKey) {
-        let groupByKey = form.values.groupByKey;
-        let groupedItems = GroupByKey(`${groupByKey}.value`, newItems);
-        for (let [, items] of Object.entries(groupedItems)) {
+        const groupByKey = form.values.groupByKey;
+        const groupedItems = GroupByKey(`${groupByKey}.value`, newItems);
+        for (const [, items] of Object.entries(groupedItems)) {
           for (let i = 0; i < items.length; i++) {
             if (i != items.length - 1) delete items[i][groupByKey];
-            let candidate = ApplyTemplate(template, items[i]);
+            const candidate = ApplyTemplate(template, items[i]);
             if (!ValidateLength(candidate, message)) return;
             message += candidate;
           }
         }
       } else
         newItems.forEach((data) => {
-          let candidate = ApplyTemplate(template, data);
+          const candidate = ApplyTemplate(template, data);
           if (!ValidateLength(candidate, message)) return;
           message += candidate;
         });
@@ -103,8 +103,8 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
   const CopyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     notifications.show({
-      title: useTranslateCommon("notifications.copy_to_clipboard.title"),
-      message: useTranslateCommon("notifications.copy_to_clipboard.message", { message: text }),
+      title: translateCommon("notifications.copy_to_clipboard.title"),
+      message: translateCommon("notifications.copy_to_clipboard.message", { message: text }),
       color: "green.7",
     });
   };
@@ -114,9 +114,9 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
   const { OpenSaveModal, OpenDeleteModal } = useModals({ createMutation, deleteMutation });
   // const OpenDeleteModal = () => {
   //   modals.openConfirmModal({
-  //     title: useTranslateCommon("prompts.delete_item.title"),
-  //     children: <Text size="sm">{useTranslateCommon("prompts.delete_item.message", { count: 1 })}</Text>,
-  //     labels: { confirm: useTranslateCommon("prompts.delete_item.confirm"), cancel: useTranslateCommon("prompts.delete_item.cancel") },
+  //     title: translateCommon("prompts.delete_item.title"),
+  //     children: <Text size="sm">{translateCommon("prompts.delete_item.message", { count: 1 })}</Text>,
+  //     labels: { confirm: translateCommon("prompts.delete_item.confirm"), cancel: translateCommon("prompts.delete_item.cancel") },
   //     onConfirm: async () => {
   //       if (!selectedTemplate || !settings) return;
   //       const filteredTemplates = settings?.generate_trade_message.templates.filter((t) => t.name !== selectedTemplate.name) || [];
@@ -136,34 +136,34 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
           <Grid.Col span={8}>
             <Tabs defaultValue="message_settings">
               <Tabs.List>
-                <Tabs.Tab value="message_settings">{useTranslateTitle("message_settings")}</Tabs.Tab>
-                <Tabs.Tab value="display_settings">{useTranslateTitle("display_settings")}</Tabs.Tab>
+                <Tabs.Tab value="message_settings">{translateTitle("message_settings")}</Tabs.Tab>
+                <Tabs.Tab value="display_settings">{translateTitle("display_settings")}</Tabs.Tab>
               </Tabs.List>
               <Tabs.Panel value="message_settings">
                 <Group grow>
                   <TextInput
-                    label={useTranslateFields("prefix.label")}
-                    description={useTranslateFields("prefix.description")}
+                    label={translateFields("prefix.label")}
+                    description={translateFields("prefix.description")}
                     {...form.getInputProps("prefix")}
                   />
                   <TextInput
-                    label={useTranslateFields("suffix.label")}
-                    description={useTranslateFields("suffix.description")}
+                    label={translateFields("suffix.label")}
+                    description={translateFields("suffix.description")}
                     {...form.getInputProps("suffix")}
                   />
                   <Select
                     searchable
-                    label={useTranslateFields("group_by.label")}
-                    description={useTranslateFields("group_by.description")}
+                    label={translateFields("group_by.label")}
+                    description={translateFields("group_by.description")}
                     value={form.values.groupByKey}
                     onChange={(value) => form.setFieldValue("groupByKey", value || "")}
                     data={["none", ...availableKeys].map((key) => ({ label: upperFirst(key), value: key == "none" ? "" : key }))}
                   />
                 </Group>
                 <TextInput
-                  label={useTranslateFields("template.label")}
-                  description={useTranslateFields("template.description")}
-                  placeholder={useTranslateFields("template.placeholder")}
+                  label={translateFields("template.label")}
+                  description={translateFields("template.description")}
+                  placeholder={translateFields("template.placeholder")}
                   value={form.values.template}
                   onChange={(e) => form.setFieldValue("template", e.currentTarget.value)}
                 />
@@ -181,11 +181,11 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
                   columns={[
                     {
                       accessor: "key",
-                      title: useTranslate("datatable.columns.key"),
+                      title: translate("datatable.columns.key"),
                       footer: (
                         <Autocomplete
                           size="xs"
-                          placeholder={useTranslateFields("key.placeholder")}
+                          placeholder={translateFields("key.placeholder")}
                           data={availableKeys}
                           value={displayData.key}
                           onChange={(value) => setDisplayData({ ...displayData, key: value || "" })}
@@ -194,7 +194,7 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
                     },
                     {
                       accessor: "prefix",
-                      title: useTranslate("datatable.columns.prefix"),
+                      title: translate("datatable.columns.prefix"),
                       render: (row) => (
                         <TextInput
                           size="xs"
@@ -213,7 +213,7 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
                       footer: (
                         <TextInput
                           size="xs"
-                          placeholder={useTranslateFields("prefix.placeholder")}
+                          placeholder={translateFields("prefix.placeholder")}
                           value={displayData.prefix}
                           onChange={(e) => setDisplayData({ ...displayData, prefix: e.currentTarget.value })}
                         />
@@ -221,11 +221,11 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
                     },
                     {
                       accessor: "suffix",
-                      title: useTranslate("datatable.columns.suffix"),
+                      title: translate("datatable.columns.suffix"),
                       render: (row) => (
                         <TextInput
                           size="xs"
-                          placeholder={useTranslateFields("suffix.placeholder")}
+                          placeholder={translateFields("suffix.placeholder")}
                           value={row.suffix}
                           onChange={(e) => {
                             form.setFieldValue("displaySettings", {
@@ -241,7 +241,7 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
                       footer: (
                         <TextInput
                           size="xs"
-                          placeholder={useTranslateFields("suffix.placeholder")}
+                          placeholder={translateFields("suffix.placeholder")}
                           value={displayData.suffix}
                           onChange={(e) => setDisplayData({ ...displayData, suffix: e.currentTarget.value })}
                         />
@@ -249,19 +249,19 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
                     },
                     {
                       accessor: "actions",
-                      title: useTranslateCommon("datatable_columns.actions.title"),
+                      title: translateCommon("datatable_columns.actions.title"),
                       width: 75,
                       render: (row) => (
                         <Group gap={3} justify="center">
                           <ActionWithTooltip
-                            tooltip={useTranslateCommon("datatable_columns.actions.buttons.delete_tooltip")}
+                            tooltip={translateCommon("datatable_columns.actions.buttons.delete_tooltip")}
                             icon={faTrash}
                             color="red"
                             iconProps={{ size: "xs" }}
                             actionProps={{ size: "sm" }}
                             onClick={async (e) => {
                               e.stopPropagation();
-                              let currentSettings = { ...form.values.displaySettings };
+                              const currentSettings = { ...form.values.displaySettings };
                               delete currentSettings[row.key];
                               form.setFieldValue("displaySettings", currentSettings);
                             }}
@@ -271,7 +271,7 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
                       footer: (
                         <Group gap={3} justify="center">
                           <ActionWithTooltip
-                            tooltip={useTranslate("button_add_key_tooltip")}
+                            tooltip={translate("button_add_key_tooltip")}
                             icon={faPlus}
                             color="green.7"
                             actionProps={{ size: "sm" }}
@@ -297,8 +297,8 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
             <Select
               searchable
               allowDeselect={false}
-              label={useTranslateFields("chat_icon.label")}
-              description={useTranslateFields("chat_icon.description")}
+              label={translateFields("chat_icon.label")}
+              description={translateFields("chat_icon.description")}
               value={chatIcon}
               onChange={(value) => setChatIcon(value || "")}
               data={chatIcons ? chatIcons.map((icon) => ({ label: icon.name, value: icon.code, img: icon.url })) : []}
@@ -306,13 +306,13 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
               leftSection={<Image src={chatIcons?.find((icon) => icon.code === chatIcon)?.url || ""} fit="contain" width={20} height={20} />}
               rightSectionPointerEvents="inherit"
               rightSection={
-                <ActionWithTooltip tooltip={useTranslate("button_copy_tooltip")} icon={faCopy} onClick={() => CopyToClipboard(chatIcon)} />
+                <ActionWithTooltip tooltip={translate("button_copy_tooltip")} icon={faCopy} onClick={() => CopyToClipboard(chatIcon)} />
               }
             />
             <Select
               searchable
-              label={useTranslateFields("load_template.label")}
-              description={useTranslateFields("load_template.description")}
+              label={translateFields("load_template.label")}
+              description={translateFields("load_template.description")}
               value={selectedTemplate?.name || ""}
               onChange={(value) => {
                 const template = settings?.generate_trade_message.templates.find((t) => t.name === value) || null;
@@ -324,7 +324,7 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
               rightSection={
                 <Group gap={3}>
                   <ActionWithTooltip
-                    tooltip={useTranslate("button_delete_template_tooltip")}
+                    tooltip={translate("button_delete_template_tooltip")}
                     icon={faTrash}
                     color="red"
                     actionProps={{ disabled: selectedTemplate?.name === "Default" || selectedTemplate == null, size: "sm" }}
@@ -335,7 +335,7 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
                     }}
                   />
                   <ActionWithTooltip
-                    tooltip={useTranslate("button_load_template_tooltip")}
+                    tooltip={translate("button_load_template_tooltip")}
                     icon={faBook}
                     actionProps={{ disabled: selectedTemplate == null, size: "sm" }}
                     iconProps={{ size: "xs" }}
@@ -345,7 +345,7 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
                     }}
                   />
                   <ActionWithTooltip
-                    tooltip={useTranslate("button_save_template_tooltip")}
+                    tooltip={translate("button_save_template_tooltip")}
                     icon={faSave}
                     actionProps={{ size: "sm" }}
                     onClick={() => {
@@ -363,16 +363,16 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
           <TextInput
             readOnly
             maxLength={MAX_LENGTH}
-            label={useTranslateFields("message.label")}
-            description={useTranslateFields("message.description")}
+            label={translateFields("message.label")}
+            description={translateFields("message.description")}
             value={messagePreview}
             rightSection={
-              <ActionWithTooltip tooltip={useTranslate("button_copy_tooltip")} icon={faCopy} onClick={() => CopyToClipboard(messagePreview)} />
+              <ActionWithTooltip tooltip={translate("button_copy_tooltip")} icon={faCopy} onClick={() => CopyToClipboard(messagePreview)} />
             }
           />
-          <Text fw={"xs"}>{useTranslateFields("message.length_info", { current: messagePreview.length, max: MAX_LENGTH })}</Text>
+          <Text fw={"xs"}>{translateFields("message.length_info", { current: messagePreview.length, max: MAX_LENGTH })}</Text>
           <Box>
-            <Title order={5}>{useTranslateTitle("preview_with_icons")}</Title>
+            <Title order={5}>{translateTitle("preview_with_icons")}</Title>
             {RenderMessageWithIcons(messagePreview, chatIcons || [])}
           </Box>
         </Stack>

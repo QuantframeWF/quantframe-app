@@ -1,5 +1,5 @@
 import api from "@api/index";
-import { useTranslateComponent } from "@hooks/useTranslate.hook";
+import { translateComponent } from "@hooks/translate.hook";
 import { MultiSelect } from "@mantine/core";
 import { upperFirst } from "@mantine/hooks";
 import { useEffect, useState } from "react";
@@ -24,15 +24,15 @@ export function SelectItemTags({ value, onChange, label, description }: SelectIt
     go();
   }, []);
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`select_item_tags.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`select_item_tags.${key}`, { ...context }, i18Key);
 
   return (
     <MultiSelect
       searchable
       limit={5}
-      label={label ?? useTranslate("tags.label")}
-      description={description ?? useTranslate("tags.description")}
+      label={label ?? translate("tags.label")}
+      description={description ?? translate("tags.description")}
       data={tags}
       value={value}
       onChange={onChange}

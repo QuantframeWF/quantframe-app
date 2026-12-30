@@ -1,5 +1,5 @@
 import { TauriTypes } from "$types";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Accordion } from "@mantine/core";
 import { WTBItemAccordion } from "./Accordion/WTB";
 import { WTSItemAccordion } from "./Accordion/WTS";
@@ -12,24 +12,24 @@ export type ItemPanelProps = {
 
 export const ItemPanel = ({ form }: ItemPanelProps) => {
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`settings.${key}`, { ...context }, i18Key);
-  const useTranslateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`tabs.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`settings.${key}`, { ...context }, i18Key);
+  const translateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`tabs.${key}`, { ...context }, i18Key);
 
   const tabs = [
     {
-      label: useTranslateTabs("live_scraper.item.wtb.title"),
+      label: translateTabs("live_scraper.item.wtb.title"),
       component: <WTBItemAccordion form={form} />,
       id: "wtb",
     },
     {
-      label: useTranslateTabs("live_scraper.item.wts.title"),
+      label: translateTabs("live_scraper.item.wts.title"),
       component: <WTSItemAccordion form={form} />,
       id: "wts",
     },
     {
-      label: useTranslateTabs("live_scraper.item.summary.title"),
+      label: translateTabs("live_scraper.item.summary.title"),
       component: <SummaryAccordion value={form.values.live_scraper.items} />,
       id: "summary",
     },

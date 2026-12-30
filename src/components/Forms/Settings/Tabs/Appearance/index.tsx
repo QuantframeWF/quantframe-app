@@ -1,5 +1,5 @@
 import { TauriTypes } from "$types";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Tabs } from "@mantine/core";
 import { UseFormReturnType } from "@mantine/form";
 import { useState } from "react";
@@ -14,17 +14,17 @@ export type AppearancePanelProps = {
 export const AppearancePanel = ({ form, onHideButtons }: AppearancePanelProps) => {
   const [hideTab, setHideTab] = useState<boolean>(false);
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`settings.tabs.appearance.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`settings.tabs.appearance.${key}`, { ...context }, i18Key);
 
   const tabs = [
     {
-      label: useTranslateForm("dashboard.title"),
+      label: translateForm("dashboard.title"),
       component: <DashboardPanel form={form} setHideTab={(v) => setHideTab(v)} setHideButtons={(v) => onHideButtons?.(v)} />,
       id: "dashboard",
     },
     {
-      label: useTranslateForm("theme.title"),
+      label: translateForm("theme.title"),
       component: <ThemePanel value={form.values} onSubmit={(values) => form.setValues(values)} />,
       id: "theme",
     },

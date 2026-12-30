@@ -1,7 +1,7 @@
 import { Group } from "@mantine/core";
 import classes from "./Clock.module.css";
 import { useEffect, useState } from "react";
-import { useTranslateComponent } from "@hooks/useTranslate.hook";
+import { translateComponent } from "@hooks/translate.hook";
 import { TextTranslate } from "@components/Shared/TextTranslate";
 
 export function Clock() {
@@ -9,8 +9,8 @@ export function Clock() {
   const [timeUntilMidnight, setTimeUntilMidnight] = useState("");
 
   // Translate general
-  const useTranslateClock = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`clock.${key}`, { ...context }, i18Key);
+  const translateClock = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`clock.${key}`, { ...context }, i18Key);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -43,8 +43,8 @@ export function Clock() {
   }, []);
   return (
     <Group className={classes.clock}>
-      <TextTranslate size="md" i18nKey={useTranslateClock("gmt", undefined, true)} values={{ time: currentTime }} />
-      <TextTranslate size="md" i18nKey={useTranslateClock("time_until_midnight", undefined, true)} values={{ time: timeUntilMidnight }} />
+      <TextTranslate size="md" i18nKey={translateClock("gmt", undefined, true)} values={{ time: currentTime }} />
+      <TextTranslate size="md" i18nKey={translateClock("time_until_midnight", undefined, true)} values={{ time: timeUntilMidnight }} />
     </Group>
   );
 }

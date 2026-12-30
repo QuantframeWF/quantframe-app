@@ -1,10 +1,10 @@
 import { TauriTypes } from "$types";
 import api from "@api/index";
-import { createGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
+import { useGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
 
 export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) => {
   const hooks = { refetchQueries, setLoadingRows, refetchStatusString: ["import_syndicate_items", "delete_syndicate_item"] };
-  const exportMutation = createGenericMutation(
+  const exportMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.SyndicateItemControllerGetListParams) => api.syndicate_item.exportJson(data),
       successKey: "export_data",
@@ -14,7 +14,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks,
   );
 
-  const updateMutation = createGenericMutation(
+  const updateMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.UpdateSyndicateItem) => api.syndicate_item.update(data),
       successKey: "update_syndicate_item",
@@ -25,7 +25,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks,
   );
 
-  const updateMultipleMutation = createGenericMutation(
+  const updateMultipleMutation = useGenericMutation(
     {
       mutationFn: (data: { ids: number[]; input: TauriTypes.UpdateSyndicateItem }) => api.syndicate_item.updateMultiple(data.ids, data.input),
       successKey: "update_syndicate_item",
@@ -37,7 +37,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks,
   );
 
-  const sellStockMutation = createGenericMutation(
+  const sellStockMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.SellSyndicateItem) => api.syndicate_item.sell(data),
       successKey: "sell_syndicate_item",
@@ -48,7 +48,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks,
   );
 
-  const deleteMutation = createGenericMutation(
+  const deleteMutation = useGenericMutation(
     {
       mutationFn: (id: number) => api.syndicate_item.delete(id),
       successKey: "delete_syndicate_item",
@@ -59,7 +59,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks,
   );
 
-  const deleteMultipleMutation = createGenericMutation(
+  const deleteMultipleMutation = useGenericMutation(
     {
       mutationFn: (ids: number[]) => api.syndicate_item.deleteMultiple(ids),
       successKey: "delete_syndicate_item",
@@ -71,7 +71,7 @@ export const useMutations = ({ refetchQueries, setLoadingRows }: MutationHooks) 
     hooks,
   );
 
-  const importMutation = createGenericMutation(
+  const importMutation = useGenericMutation(
     {
       mutationFn: () => api.syndicate_item.importItems(),
       successKey: "import_syndicate_items",

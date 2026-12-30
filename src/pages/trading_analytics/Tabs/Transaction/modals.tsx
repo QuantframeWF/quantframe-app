@@ -1,12 +1,12 @@
 import { modals } from "@mantine/modals";
 import { Text } from "@mantine/core";
 import { TauriTypes } from "$types";
-import { useTranslateCommon } from "@hooks/useTranslate.hook";
+import { translateCommon } from "@hooks/translate.hook";
 import { UpdateTransaction } from "@components/Forms/UpdateTransaction";
 
 interface ModalHooks {
-  useTranslateBasePrompt: (key: string, context?: { [key: string]: any }) => string;
-  useTranslatePrompt: (key: string, context?: { [key: string]: any }) => string;
+  translateBasePrompt: (key: string, context?: { [key: string]: any }) => string;
+  translatePrompt: (key: string, context?: { [key: string]: any }) => string;
   refetchQueries: () => void;
   setLoadingRows: (callback: (prev: string[]) => string[]) => void;
   updateMutation: {
@@ -20,10 +20,10 @@ interface ModalHooks {
   };
 }
 
-export const useModals = ({ useTranslatePrompt, setLoadingRows, updateMutation, deleteMutation, deleteMultipleMutation }: ModalHooks) => {
+export const useModals = ({ translatePrompt, setLoadingRows, updateMutation, deleteMutation, deleteMultipleMutation }: ModalHooks) => {
   const OpenUpdateModal = (item: TauriTypes.TransactionDto) => {
     modals.open({
-      title: useTranslatePrompt("update_title"),
+      title: translatePrompt("update_title"),
       children: (
         <UpdateTransaction
           value={item}
@@ -38,20 +38,20 @@ export const useModals = ({ useTranslatePrompt, setLoadingRows, updateMutation, 
 
   const OpenDeleteModal = (id: number) => {
     modals.openConfirmModal({
-      title: useTranslateCommon("prompts.delete_item.title"),
-      children: <Text size="sm">{useTranslateCommon("prompts.delete_item.message", { count: 1 })}</Text>,
-      labels: { confirm: useTranslateCommon("prompts.delete_item.confirm"), cancel: useTranslateCommon("prompts.delete_item.cancel") },
+      title: translateCommon("prompts.delete_item.title"),
+      children: <Text size="sm">{translateCommon("prompts.delete_item.message", { count: 1 })}</Text>,
+      labels: { confirm: translateCommon("prompts.delete_item.confirm"), cancel: translateCommon("prompts.delete_item.cancel") },
       onConfirm: async () => await deleteMutation.mutateAsync(id),
     });
   };
 
   const OpenDeleteBulkModal = (ids: number[]) => {
     modals.openConfirmModal({
-      title: useTranslateCommon("prompts.delete_multiple_items.title", { count: ids.length }),
-      children: <Text size="sm">{useTranslateCommon("prompts.delete_multiple_items.message", { count: ids.length })}</Text>,
+      title: translateCommon("prompts.delete_multiple_items.title", { count: ids.length }),
+      children: <Text size="sm">{translateCommon("prompts.delete_multiple_items.message", { count: ids.length })}</Text>,
       labels: {
-        confirm: useTranslateCommon("prompts.delete_multiple_items.confirm"),
-        cancel: useTranslateCommon("prompts.delete_multiple_items.cancel"),
+        confirm: translateCommon("prompts.delete_multiple_items.confirm"),
+        cancel: translateCommon("prompts.delete_multiple_items.cancel"),
       },
       onConfirm: async () => {
         await deleteMultipleMutation.mutateAsync(ids);

@@ -1,6 +1,6 @@
 import { ItemRiven } from "$types";
 import { TextTranslate, TextTranslateProps } from "@components/Shared/TextTranslate";
-import { useTranslateComponent } from "@hooks/useTranslate.hook";
+import { translateComponent } from "@hooks/translate.hook";
 import { alpha, Card, Center, Group, Image, Text } from "@mantine/core";
 import { upperFirst, useHover } from "@mantine/hooks";
 import { memo } from "react";
@@ -44,12 +44,12 @@ export const WithoutBackground = memo(function WithoutBackground({
   const { ref } = useHover();
 
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`riven_preview.without_background.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`riven_preview.without_background.${key}`, { ...context }, i18Key);
 
   const RenderDefaultHeaderCenter = () => (
     <TextTranslate
-      i18nKey={useTranslate("riven_name", undefined, true)}
+      i18nKey={translate("riven_name", undefined, true)}
       fz={"lg"}
       fw={700}
       values={{

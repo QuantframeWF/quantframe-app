@@ -2,7 +2,7 @@ import { TauriTypes } from "$types";
 import { DynamicForm, DynamicFormItem } from "@components/Forms/DynamicForm";
 import { SelectSubType } from "@components/Forms/SelectSubType";
 import { TooltipIcon } from "@components/Shared/TooltipIcon";
-import { useTranslateCommon, useTranslateModals } from "@hooks/useTranslate.hook";
+import { translateCommon, translateModals } from "@hooks/translate.hook";
 import { Box } from "@mantine/core";
 
 interface Properties {
@@ -33,8 +33,8 @@ const PropertyFields = ["min_sma", "min_profit", "min_price", "max_price", "is_b
 
 export function EditTab({ lookup, value, onSave }: EditTabProps) {
   // Translate general
-  const useTranslateTab = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateModals(`item_details.tabs.edit.${key}`, { ...context }, i18Key);
+  const translateTab = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateModals(`item_details.tabs.edit.${key}`, { ...context }, i18Key);
 
   const ShowField = (lookupKeys: string[]) => (lookupKeys.some((key) => key === lookup) ? "block" : "none");
 
@@ -45,7 +45,7 @@ export function EditTab({ lookup, value, onSave }: EditTabProps) {
   const formValue = { ...(value as any), ...(value.properties ?? {}) } as EditFormValues;
 
   const canUseBulk = (lookupKeys: string[]) => {
-    let bulkTradable = GetProperty("bulk_tradable") ?? false;
+    const bulkTradable = GetProperty("bulk_tradable") ?? false;
     return lookupKeys.some((key) => key === lookup) && bulkTradable ? "block" : "none";
   };
 
@@ -78,7 +78,7 @@ export function EditTab({ lookup, value, onSave }: EditTabProps) {
           props: {
             min: 0,
             display: ShowField(["stock_item", "syndicate_item", "wish_list_item"]),
-            rightSection: <TooltipIcon label={useTranslateTab("tooltips.minimum_price")} />,
+            rightSection: <TooltipIcon label={translateTab("tooltips.minimum_price")} />,
           },
         },
         {
@@ -86,7 +86,7 @@ export function EditTab({ lookup, value, onSave }: EditTabProps) {
           type: "number",
           props: {
             display: ShowField(["wish_list_item"]),
-            rightSection: <TooltipIcon label={useTranslateTab("tooltips.maximum_price")} />,
+            rightSection: <TooltipIcon label={translateTab("tooltips.maximum_price")} />,
           },
         },
       ],
@@ -101,7 +101,7 @@ export function EditTab({ lookup, value, onSave }: EditTabProps) {
           props: {
             min: -1,
             display: ShowField(["stock_item"]),
-            rightSection: <TooltipIcon label={useTranslateTab("tooltips.minimum_sma")} />,
+            rightSection: <TooltipIcon label={translateTab("tooltips.minimum_sma")} />,
           },
         },
         {
@@ -110,7 +110,7 @@ export function EditTab({ lookup, value, onSave }: EditTabProps) {
           props: {
             min: -1,
             display: ShowField(["stock_item"]),
-            rightSection: <TooltipIcon label={useTranslateTab("tooltips.minimum_profit")} />,
+            rightSection: <TooltipIcon label={translateTab("tooltips.minimum_profit")} />,
           },
         },
       ],
@@ -119,7 +119,6 @@ export function EditTab({ lookup, value, onSave }: EditTabProps) {
   ];
 
   const handleSave = (values: EditFormValues) => {
-    debugger;
     const properties: Record<string, any> = { ...(value.properties ?? {}) };
 
     for (const key of PropertyFields) {
@@ -149,7 +148,7 @@ export function EditTab({ lookup, value, onSave }: EditTabProps) {
         value={formValue}
         items={items}
         onSubmit={handleSave}
-        confirmLabel={useTranslateCommon("buttons.save.label")}
+        confirmLabel={translateCommon("buttons.save.label")}
       />
     </Box>
   );

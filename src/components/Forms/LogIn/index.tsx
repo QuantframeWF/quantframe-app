@@ -1,5 +1,5 @@
 import { Anchor, PaperProps, Divider, Group, Paper, Text } from "@mantine/core";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { DynamicForm } from "../DynamicForm";
 
 export type LogInFormProps = {
@@ -12,17 +12,17 @@ export type LogInFormProps = {
 
 export function LogInForm(props: LogInFormProps) {
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`log_in.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`log_in.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
 
   return (
     <Paper radius="md" p="xl" w={420} maw="100%" withBorder {...props.paperProps}>
       <Text size="lg" fw={500}>
-        {useTranslateForm("title")}
+        {translateForm("title")}
       </Text>
 
       <Divider my="lg" />
@@ -36,18 +36,18 @@ export function LogInForm(props: LogInFormProps) {
             field: "email",
             type: "text",
             required: true,
-            validate: (value) => (/^\S+@\S+$/.test(value) ? null : useTranslateFormFields("email.error")),
+            validate: (value) => (/^\S+@\S+$/.test(value) ? null : translateFormFields("email.error")),
           },
           { field: "password", type: "password", required: true, props: { mt: "md" } },
         ]}
         onSubmit={(values) => props.onSubmit({ email: values.email, password: values.password })}
-        confirmLabel={useTranslateButtons("submit")}
+        confirmLabel={translateButtons("submit")}
         loading={props.is_loading}
         disabled={props.hide_submit}
       />
 
       <Anchor component="button" type="button" c="dimmed" size="xs" mt="md" display="block">
-        {useTranslateForm("register")}
+        {translateForm("register")}
       </Anchor>
 
       {props.footerContent && (

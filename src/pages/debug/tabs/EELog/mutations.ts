@@ -1,11 +1,11 @@
 import { TauriTypes } from "$types";
 import api from "@api/index";
-import { createGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
+import { useGenericMutation, MutationHooks } from "@utils/genericMutation.helper";
 
 export const useMutations = ({ refetchQueries }: Omit<MutationHooks, "refreshSettings" | "setLoadingRows">) => {
   const hooks = { refetchQueries, refreshSettings: () => refetchQueries(true), setLoadingRows: () => {} };
 
-  const exportMutation = createGenericMutation(
+  const exportMutation = useGenericMutation(
     {
       mutationFn: (data: TauriTypes.EELogControllerGetListParams) => api.debug.ee_logs_exportJson(data),
       successKey: "export_data",

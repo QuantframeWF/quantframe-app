@@ -9,7 +9,7 @@ import { useLiveScraperContext } from "@contexts/liveScraper.context";
 import { faDownload, faEdit, faPlay, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
-import { useTranslateCommon, useTranslateEnums, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateCommon, translateEnums, translatePages } from "@hooks/translate.hook";
 import { Box, Grid, Group, NumberFormatter } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
@@ -48,16 +48,16 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
   }, []);
 
   // Translate
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`live_scraper.${key}`, { ...context }, i18Key);
-  const useTranslateTabItem = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`tabs.syndicate.${key}`, { ...context }, i18Key);
-  const useTranslateSegments = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`segments.${key}`, { ...context }, i18Key);
-  const useTranslateStockStatus = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateEnums(`stock_status.${key}`, { ...context }, i18Key);
-  const useTranslateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`live_scraper.${key}`, { ...context }, i18Key);
+  const translateTabItem = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`tabs.syndicate.${key}`, { ...context }, i18Key);
+  const translateSegments = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`segments.${key}`, { ...context }, i18Key);
+  const translateStockStatus = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateEnums(`stock_status.${key}`, { ...context }, i18Key);
+  const translateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
 
   // Fetch data from rust side
   const { data } = useQuery({
@@ -138,8 +138,8 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
                     "data-color-mode": "bg",
                     "data-stock-status": key,
                   }}
-                  text={useTranslateStockStatus(`${key}`) + ` (${count})`}
-                  tooltip={useTranslateStockStatus(`details.${key}`)}
+                  text={translateStockStatus(`${key}`) + ` (${count})`}
+                  tooltip={translateStockStatus(`details.${key}`)}
                 />
               ))}
             {Object.entries(syndicateCountsQuery.data || {})
@@ -160,7 +160,7 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
                     style: { backgroundColor: GetSyndicateColor(key) },
                   }}
                   text={`${key} (${count})`}
-                  tooltip={useTranslateStockStatus(`details.${key}`)}
+                  tooltip={translateStockStatus(`details.${key}`)}
                 />
               ))}
           </Group>
@@ -170,7 +170,7 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
           <StatsWithSegments
             showPercent
             percentSymbol="%"
-            segments={[{ label: useTranslateSegments("listed"), count: financialReportQuery.data?.revenue || 0, color: "var(--qf-positive-color)" }]}
+            segments={[{ label: translateSegments("listed"), count: financialReportQuery.data?.revenue || 0, color: "var(--qf-positive-color)" }]}
           />
         </Grid.Col>
       </Grid>
@@ -181,7 +181,7 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
         rightSection={
           <Group gap={3}>
             <ActionWithTooltip
-              tooltip={useTranslateTabItem("buttons.import_items_tooltip")}
+              tooltip={translateTabItem("buttons.import_items_tooltip")}
               icon={faPlay}
               color="green.7"
               iconProps={{ size: "xs" }}
@@ -189,21 +189,21 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
               onClick={() => importMutation.mutate({})}
             />
             <ActionWithTooltip
-              tooltip={useTranslate("export_json_tooltip")}
+              tooltip={translate("export_json_tooltip")}
               icon={faDownload}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm", disabled: !canExport }}
               onClick={() => exportMutation.mutate(queryData)}
             />
             <ActionWithTooltip
-              tooltip={useTranslate("update_multiple_tooltip")}
+              tooltip={translate("update_multiple_tooltip")}
               icon={faEdit}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
               onClick={() => OpenUpdateMultipleModal(selectedRecords.map((r) => r.id))}
             />
             <ActionWithTooltip
-              tooltip={useTranslate("delete_multiple_tooltip")}
+              tooltip={translate("delete_multiple_tooltip")}
               icon={faTrashCan}
               color="red.7"
               iconProps={{ size: "xs" }}
@@ -241,15 +241,16 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
         }}
         onCellClick={({ record, column }) => {
           switch (column.accessor) {
-            case "item_name":
-              let name = record.item_name;
+            case "item_name": {
+              const name = record.item_name;
               navigator.clipboard.writeText(name);
               notifications.show({
-                title: useTranslateCommon("notifications.copy_to_clipboard.title"),
-                message: useTranslateCommon("notifications.copy_to_clipboard.message", { message: name }),
+                title: translateCommon("notifications.copy_to_clipboard.title"),
+                message: translateCommon("notifications.copy_to_clipboard.message", { message: name }),
                 color: "green.7",
               });
               break;
+            }
           }
         }}
         selectedRecords={selectedRecords}
@@ -258,18 +259,18 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
         columns={[
           {
             accessor: "item_name",
-            title: useTranslateCommon("item_name.title"),
+            title: translateCommon("item_name.title"),
             sortable: true,
             render: (row) => <ItemName color="gray.4" size="md" value={row} />,
           },
           {
             accessor: "syndicate_name",
-            title: useTranslateDataGridColumns("syndicate_name"),
+            title: translateDataGridColumns("syndicate_name"),
             sortable: true,
           },
           {
             accessor: "standing_cost",
-            title: useTranslateDataGridColumns("standing_cost"),
+            title: translateDataGridColumns("standing_cost"),
             sortable: true,
             render: ({ standing_cost }) => <NumberFormatter thousandSeparator="." decimalSeparator="," value={standing_cost} />,
           },
@@ -277,7 +278,7 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
             accessor: "minimum_price",
             width: 310,
             sortable: true,
-            title: useTranslateCommon("datatable_columns.minimum_price.title"),
+            title: translateCommon("datatable_columns.minimum_price.title"),
             render: ({ id, properties, list_price }) => (
               <ColumnMinMaxPrice
                 id={id}
@@ -290,11 +291,11 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
           {
             accessor: "list_price",
             sortable: true,
-            title: useTranslateCommon("datatable_columns.list_price"),
+            title: translateCommon("datatable_columns.list_price"),
           },
           {
             accessor: "actions",
-            title: useTranslateCommon("datatable_columns.actions.title"),
+            title: translateCommon("datatable_columns.actions.title"),
             width: 215,
             render: (row) => (
               <ColumnActions

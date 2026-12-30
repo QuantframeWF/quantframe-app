@@ -4,7 +4,7 @@ import { NavbarLinkProps, NavbarMinimalColored } from "@components/Layouts/Share
 import { useAuthContext } from "@contexts/auth.context";
 import { faBoxes, faBug, faEnvelope, faGlobe, faHome, faInfoCircle, faMessage } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useTranslateComponent } from "@hooks/useTranslate.hook";
+import { translateComponent } from "@hooks/translate.hook";
 import { faWarframeMarket, facTradingAnalytics } from "@icons";
 import { AppShell, Box, Indicator } from "@mantine/core";
 import { open } from "@tauri-apps/plugin-shell";
@@ -19,10 +19,10 @@ export function LogInLayout() {
   // Contexts
   const { user } = useAuthContext();
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`layout.log_in.${key}`, { ...context }, i18Key);
-  const useTranslateNavBar = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`navbar.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`layout.log_in.${key}`, { ...context }, i18Key);
+  const translateNavBar = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`navbar.${key}`, { ...context }, i18Key);
 
   // States
   const navigate = useNavigate();
@@ -47,7 +47,7 @@ export function LogInLayout() {
         id: "home",
         link: "/",
         icon: <FontAwesomeIcon size={"lg"} icon={faHome} />,
-        label: useTranslateNavBar("home"),
+        label: translateNavBar("home"),
         onClick: (e: NavbarLinkProps) => handleNavigate(e),
         onPrefetch: () => prefetchRoute("home"),
       },
@@ -56,7 +56,7 @@ export function LogInLayout() {
         id: "live_scraper",
         link: "live_scraper",
         icon: <FontAwesomeIcon size={"lg"} icon={faGlobe} />,
-        label: useTranslateNavBar("live_scraper"),
+        label: translateNavBar("live_scraper"),
         onClick: (e: NavbarLinkProps) => handleNavigate(e),
         onPrefetch: () => prefetchRoute("liveScraper"),
       },
@@ -65,7 +65,7 @@ export function LogInLayout() {
         id: "warframe_market",
         link: "warframe-market",
         icon: <FontAwesomeIcon size={"xl"} icon={faWarframeMarket} />,
-        label: useTranslateNavBar("warframe_market"),
+        label: translateNavBar("warframe_market"),
         onClick: (e: NavbarLinkProps) => handleNavigate(e),
         onPrefetch: () => prefetchRoute("warframeMarket"),
       },
@@ -85,7 +85,7 @@ export function LogInLayout() {
           </Indicator>
         ),
         onClick: (e: NavbarLinkProps) => handleNavigate(e),
-        label: useTranslateNavBar("chat"),
+        label: translateNavBar("chat"),
         onPrefetch: () => prefetchRoute("chat"),
       },
       {
@@ -93,7 +93,7 @@ export function LogInLayout() {
         id: "trading_analytics",
         link: "trading_analytics",
         icon: <FontAwesomeIcon size={"lg"} icon={facTradingAnalytics} />,
-        label: useTranslateNavBar("trading_analytics"),
+        label: translateNavBar("trading_analytics"),
         onClick: (e: NavbarLinkProps) => handleNavigate(e),
         onPrefetch: () => prefetchRoute("tradingAnalytics"),
       },
@@ -102,7 +102,7 @@ export function LogInLayout() {
         id: "wf_inventory",
         link: "wf_inventory",
         icon: <FontAwesomeIcon size={"lg"} icon={faBoxes} />,
-        label: useTranslateNavBar("wf_inventory"),
+        label: translateNavBar("wf_inventory"),
         hide: !import.meta.env.DEV,
         onClick: (e: NavbarLinkProps) => handleNavigate(e),
         onPrefetch: () => prefetchRoute("wfInventory"),
@@ -112,7 +112,7 @@ export function LogInLayout() {
         id: "trade_messages",
         link: "trade_messages",
         icon: <FontAwesomeIcon size={"lg"} icon={faMessage} />,
-        label: useTranslateNavBar("trade_messages"),
+        label: translateNavBar("trade_messages"),
         onClick: (e: NavbarLinkProps) => handleNavigate(e),
         onPrefetch: () => prefetchRoute("tradeMessages"),
       },
@@ -122,7 +122,7 @@ export function LogInLayout() {
         link: "debug",
         hide: !import.meta.env.DEV && !devMode,
         icon: <FontAwesomeIcon size={"lg"} icon={faBug} color="red" />,
-        label: useTranslateNavBar("debug"),
+        label: translateNavBar("debug"),
         onClick: (e: NavbarLinkProps) => handleNavigate(e),
       },
 
@@ -131,7 +131,7 @@ export function LogInLayout() {
         id: "nav_about",
         link: "about",
         icon: <FontAwesomeIcon size={"lg"} icon={faInfoCircle} />,
-        label: useTranslateNavBar("about"),
+        label: translateNavBar("about"),
         onClick: (e: NavbarLinkProps) => handleNavigate(e),
         onPrefetch: () => prefetchRoute("about"),
       },

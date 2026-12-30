@@ -1,11 +1,11 @@
 import { modals } from "@mantine/modals";
 import { Text } from "@mantine/core";
-import { useTranslateCommon } from "@hooks/useTranslate.hook";
+import { translateCommon } from "@hooks/translate.hook";
 import { WFMarketTypes } from "$types";
 import { Operations, RivenDetailsModal } from "@components/Modals/RivenDetails";
 
 interface ModalHooks {
-  useTranslateBasePrompt: (key: string, context?: { [key: string]: any }) => string;
+  translateBasePrompt: (key: string, context?: { [key: string]: any }) => string;
   importStockMutation: {
     mutateAsync: (data: { id: string; bought: number }) => Promise<any>;
   };
@@ -18,12 +18,12 @@ export const useStockModals = ({ deleteStockMutation, importStockMutation }: Mod
   const OpenImportModal = (id: string) => {
     modals.openContextModal({
       modal: "prompt",
-      title: useTranslateCommon("prompts.bought_manual.title"),
+      title: translateCommon("prompts.bought_manual.title"),
       innerProps: {
         fields: [
           {
             name: "bought",
-            label: useTranslateCommon("prompts.bought_manual.fields.bought.label"),
+            label: translateCommon("prompts.bought_manual.fields.bought.label"),
             attributes: {
               min: 0,
             },
@@ -42,9 +42,9 @@ export const useStockModals = ({ deleteStockMutation, importStockMutation }: Mod
   };
   const OpenDeleteModal = (id: string) => {
     modals.openConfirmModal({
-      title: useTranslateCommon("prompts.delete_item.title"),
-      children: <Text size="sm">{useTranslateCommon("prompts.delete_item.message", { count: 1 })}</Text>,
-      labels: { confirm: useTranslateCommon("prompts.delete_item.confirm"), cancel: useTranslateCommon("prompts.delete_item.cancel") },
+      title: translateCommon("prompts.delete_item.title"),
+      children: <Text size="sm">{translateCommon("prompts.delete_item.message", { count: 1 })}</Text>,
+      labels: { confirm: translateCommon("prompts.delete_item.confirm"), cancel: translateCommon("prompts.delete_item.cancel") },
       onConfirm: async () => await deleteStockMutation.mutateAsync(id),
     });
   };

@@ -11,7 +11,7 @@ import { faDownload, faEdit, faInfo, faMessage, faRobot, faTrashCan } from "@for
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
-import { useTranslateCommon, useTranslateEnums, useTranslatePages } from "@hooks/useTranslate.hook";
+import { translateCommon, translateEnums, translatePages } from "@hooks/translate.hook";
 import { ActionIcon, Box, Grid, Group, NumberFormatter, Paper, Tooltip } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
@@ -49,18 +49,18 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
   }, []);
 
   // Translate
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`live_scraper.${key}`, { ...context }, i18Key);
-  const useTranslateTabRiven = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`tabs.riven.${key}`, { ...context }, i18Key);
-  const useTranslateSegments = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`segments.${key}`, { ...context }, i18Key);
-  const useTranslateStockStatus = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateEnums(`stock_status.${key}`, { ...context }, i18Key);
-  const useTranslateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateTabRiven(`datatable.columns.${key}`, { ...context }, i18Key);
-  const useTranslateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`prompts.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`live_scraper.${key}`, { ...context }, i18Key);
+  const translateTabRiven = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`tabs.riven.${key}`, { ...context }, i18Key);
+  const translateSegments = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`segments.${key}`, { ...context }, i18Key);
+  const translateStockStatus = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateEnums(`stock_status.${key}`, { ...context }, i18Key);
+  const translateDataGridColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateTabRiven(`datatable.columns.${key}`, { ...context }, i18Key);
+  const translateBasePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`prompts.${key}`, { ...context }, i18Key);
   // Queries
   const { paginationQuery, financialReportQuery, statusCountsQuery, refetchQueries } = useStockQueries({ queryData, isActive });
   const handleRefresh = (data: { id: string }) => {
@@ -85,7 +85,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
     OpenDeleteMultipleModal,
     OpenWTSModal,
   } = useStockModals({
-    useTranslateBasePrompt,
+    translateBasePrompt,
     createMutation,
     updateMutation,
     updateMultipleMutation,
@@ -119,8 +119,8 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
                     "data-color-mode": "bg",
                     "data-stock-status": key,
                   }}
-                  text={useTranslateStockStatus(`${key}`) + ` (${count})`}
-                  tooltip={useTranslateStockStatus(`details.${key}`)}
+                  text={translateStockStatus(`${key}`) + ` (${count})`}
+                  tooltip={translateStockStatus(`details.${key}`)}
                 />
               ))}
           </Group>
@@ -130,9 +130,9 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
             showPercent
             percentSymbol="%"
             segments={[
-              { label: useTranslateSegments("bought"), count: financialReportQuery.data?.expenses || 0, color: "var(--qf-negative-color)" },
-              { label: useTranslateSegments("listed"), count: financialReportQuery.data?.revenue || 0, color: "var(--qf-positive-color)" },
-              { label: useTranslateSegments("profit"), count: financialReportQuery.data?.total_profit || 0, color: "var(--qf-profit)" },
+              { label: translateSegments("bought"), count: financialReportQuery.data?.expenses || 0, color: "var(--qf-negative-color)" },
+              { label: translateSegments("listed"), count: financialReportQuery.data?.revenue || 0, color: "var(--qf-positive-color)" },
+              { label: translateSegments("profit"), count: financialReportQuery.data?.total_profit || 0, color: "var(--qf-profit)" },
             ]}
           />
         </Grid.Col>
@@ -145,26 +145,26 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
         rightSection={
           <Group gap={3}>
             <ActionWithTooltip
-              tooltip={useTranslate("export_json_tooltip")}
+              tooltip={translate("export_json_tooltip")}
               icon={faDownload}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm", disabled: !canExport }}
               onClick={() => exportMutation.mutate(queryData)}
             />
             <ActionWithTooltip
-              tooltip={useTranslate("update_multiple_tooltip")}
+              tooltip={translate("update_multiple_tooltip")}
               icon={faEdit}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
               onClick={() => OpenUpdateMultipleModal(selectedRecords.map((r) => r.id))}
             />
             <ActionWithTooltip
-              tooltip={useTranslate("wts_multiple_tooltip")}
+              tooltip={translate("wts_multiple_tooltip")}
               icon={faMessage}
               iconProps={{ size: "xs" }}
               actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
               onClick={async () => {
-                let filteredRecords = selectedRecords.filter((r) => r.list_price && r.list_price > 0);
+                const filteredRecords = selectedRecords.filter((r) => r.list_price && r.list_price > 0);
                 OpenWTSModal({
                   prefix: "WTS ",
                   suffix: " :heart:",
@@ -174,7 +174,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
               }}
             />
             <ActionWithTooltip
-              tooltip={useTranslate("delete_multiple_tooltip")}
+              tooltip={translate("delete_multiple_tooltip")}
               icon={faTrashCan}
               color="red.7"
               iconProps={{ size: "xs" }}
@@ -212,15 +212,16 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
         }}
         onCellClick={({ record, column }) => {
           switch (column.accessor) {
-            case "weapon_name":
-              let name = record.weapon_name + " " + record.mod_name;
+            case "weapon_name": {
+              const name = record.weapon_name + " " + record.mod_name;
               navigator.clipboard.writeText(name);
               notifications.show({
-                title: useTranslateCommon("notifications.copy_to_clipboard.title"),
-                message: useTranslateCommon("notifications.copy_to_clipboard.message", { message: name }),
+                title: translateCommon("notifications.copy_to_clipboard.title"),
+                message: translateCommon("notifications.copy_to_clipboard.message", { message: name }),
                 color: "green.7",
               });
               break;
+            }
           }
         }}
         selectedRecords={selectedRecords}
@@ -228,7 +229,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
         columns={[
           {
             accessor: "weapon_name",
-            title: useTranslateCommon("item_name.title"),
+            title: translateCommon("item_name.title"),
             sortable: true,
             width: "auto",
             render: (row) => <ItemName color="gray.4" size="md" value={row} />,
@@ -236,7 +237,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
           {
             accessor: "attributes",
             width: "auto",
-            title: useTranslateDataGridColumns("attributes"),
+            title: translateDataGridColumns("attributes"),
             render: ({ attributes }) => (
               <Tooltip
                 withArrow
@@ -262,7 +263,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
           },
           {
             accessor: "bought",
-            title: useTranslateDataGridColumns("bought"),
+            title: translateDataGridColumns("bought"),
             sortable: true,
             render: ({ bought }) => <NumberFormatter thousandSeparator="." decimalSeparator="," value={bought} />,
           },
@@ -270,7 +271,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
             accessor: "minimum_price",
             sortable: true,
             width: 300,
-            title: useTranslateCommon("datatable_columns.minimum_price.title"),
+            title: translateCommon("datatable_columns.minimum_price.title"),
             render: ({ id, properties }) => (
               <ColumnMinMaxPrice
                 id={id}
@@ -282,13 +283,13 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
           },
           {
             accessor: "list_price",
-            title: useTranslateCommon("datatable_columns.list_price"),
+            title: translateCommon("datatable_columns.list_price"),
             sortable: true,
             render: ({ list_price, properties }) => (
               <Group gap={4} wrap="nowrap">
                 <NumberFormatter thousandSeparator="." decimalSeparator="," value={list_price ?? 0} />
                 {properties?.is_predicted && (
-                  <Tooltip label={useTranslateTabRiven("predicted_tooltip")}>
+                  <Tooltip label={translateTabRiven("predicted_tooltip")}>
                     <span style={{ display: "inline-flex" }}>
                       <FontAwesomeIcon icon={faRobot} size="xs" color="var(--qf-positive-color)" />
                     </span>
@@ -299,7 +300,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
           },
           {
             accessor: "actions",
-            title: useTranslateCommon("datatable_columns.actions.title"),
+            title: translateCommon("datatable_columns.actions.title"),
             width: 220,
             render: (row) => (
               <ColumnActions

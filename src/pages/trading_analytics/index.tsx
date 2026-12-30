@@ -1,5 +1,5 @@
 import { useHasAlert } from "@hooks/useHasAlert.hook";
-import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { translatePages } from "@hooks/translate.hook";
 import { Tabs } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 import { useMemo } from "react";
@@ -8,43 +8,43 @@ import classes from "./TradingAnalytics.module.css";
 
 export default function TradingAnalyticsPage() {
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslatePages(`trading_analytics.${key}`, { ...context }, i18Key);
-  const useTranslateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`tabs.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translatePages(`trading_analytics.${key}`, { ...context }, i18Key);
+  const translateTabs = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`tabs.${key}`, { ...context }, i18Key);
 
   const tabs = useMemo(
     () => [
       {
-        label: useTranslateTabs("transaction.title"),
+        label: translateTabs("transaction.title"),
         component: (isActive: boolean) => <TransactionPanel isActive={isActive} />,
         id: "transaction",
       },
       {
-        label: useTranslateTabs("item.title"),
+        label: translateTabs("item.title"),
         component: (isActive: boolean) => <ItemPanel isActive={isActive} />,
         id: "item",
       },
       {
-        label: useTranslateTabs("syndicate.title"),
+        label: translateTabs("syndicate.title"),
         component: (isActive: boolean) => <SyndicatePanel isActive={isActive} />,
         id: "syndicate",
         isPremium: true,
       },
       {
-        label: useTranslateTabs("riven.title"),
+        label: translateTabs("riven.title"),
         component: (isActive: boolean) => <RivenPanel isActive={isActive} />,
         id: "riven",
         isPremium: true,
       },
       {
-        label: useTranslateTabs("user.title"),
+        label: translateTabs("user.title"),
         component: (isActive: boolean) => <UserPanel isActive={isActive} />,
         id: "user",
         isPremium: true,
       },
       {
-        label: useTranslateTabs("wfgdpr.title"),
+        label: translateTabs("wfgdpr.title"),
         component: () => <WarframeGDPRParser />,
         id: "wfgdpr",
         isPremium: false,

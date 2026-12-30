@@ -2,7 +2,7 @@ import { Button, Card, Center, Group, Overlay, Text } from "@mantine/core";
 import classes from "./PatreonOverlay.module.css";
 import { HasPermission } from "@api/index";
 import { TauriTypes } from "$types";
-import { useTranslateComponent } from "@hooks/useTranslate.hook";
+import { translateComponent } from "@hooks/translate.hook";
 import { TextTranslate } from "../TextTranslate";
 import { modals } from "@mantine/modals";
 import { useGetPatreonInfo } from "@hooks/useGetPatreonInfo.hook";
@@ -15,10 +15,10 @@ export type PatreonOverlayProps = {
 export function PatreonOverlay({ permission, tier }: PatreonOverlayProps) {
   const patreonInfo = useGetPatreonInfo();
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`patreon_overlay.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`patreon_overlay.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
   const [hasPermission, setHasPermission] = useState<boolean>(false);
   // Check permissions for export on mount
   useEffect(() => {
@@ -30,11 +30,11 @@ export function PatreonOverlay({ permission, tier }: PatreonOverlayProps) {
         <Card shadow="xl" radius="md" padding="lg" withBorder className={classes.patreonCard}>
           <Group gap="xs" mb="sm">
             <Text fw={700} size="lg">
-              {useTranslateForm("title")}
+              {translateForm("title")}
             </Text>
           </Group>
 
-          <TextTranslate i18nKey={useTranslateForm("description", undefined, true)} values={{ tier: tier || "T1+" }} />
+          <TextTranslate i18nKey={translateForm("description", undefined, true)} values={{ tier: tier || "T1+" }} />
           <Text size="sm" c="dimmed" mb="md">
             You need to be a <b>Patreon {tier || "T1+"}</b> to access this content.
           </Text>
@@ -53,7 +53,7 @@ export function PatreonOverlay({ permission, tier }: PatreonOverlayProps) {
             }}
             className={classes.patreonButton}
           >
-            {useTranslateButtons("become_a_patron")}
+            {translateButtons("become_a_patron")}
           </Button>
         </Card>
       </Center>

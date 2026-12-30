@@ -1,7 +1,7 @@
 import api from "@api/index";
 import { useAppContext } from "@contexts/app.context";
 import { useLiveScraperContext } from "@contexts/liveScraper.context";
-import { useTranslateComponent } from "@hooks/useTranslate.hook";
+import { translateComponent } from "@hooks/translate.hook";
 import { Button, Center, Group, Stack, Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
@@ -18,20 +18,20 @@ export function LiveScraperControl() {
   const [showMessage, setShowMessage] = useState(false);
 
   // Translate general
-  const useTranslateLiveScraper = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateComponent(`live_scraper_control.${key}`, { ...context }, i18Key);
-  const useTranslatePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateLiveScraper(`prompts.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateLiveScraper(`buttons.${key}`, { ...context }, i18Key);
-  const useTranslateErrors = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateLiveScraper(`errors.${key}`, { ...context }, i18Key);
+  const translateLiveScraper = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateComponent(`live_scraper_control.${key}`, { ...context }, i18Key);
+  const translatePrompt = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateLiveScraper(`prompts.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateLiveScraper(`buttons.${key}`, { ...context }, i18Key);
+  const translateErrors = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateLiveScraper(`errors.${key}`, { ...context }, i18Key);
 
   // Mutations
   const StartTradingMutation = useMutation({
     mutationFn: () => api.live_scraper.toggle(),
     onSuccess: async () => {},
-    onError: () => notifications.show({ title: useTranslateErrors("login.title"), message: useTranslateErrors("login.message"), color: "red.7" }),
+    onError: () => notifications.show({ title: translateErrors("login.title"), message: translateErrors("login.message"), color: "red.7" }),
   });
 
   useEffect(() => {
@@ -42,9 +42,9 @@ export function LiveScraperControl() {
     if (start) {
       if (settings?.live_scraper.general.auto_delete)
         modals.openConfirmModal({
-          title: useTranslatePrompt("start.title"),
-          children: <Text size="sm">{useTranslatePrompt("start.message")}</Text>,
-          labels: { confirm: useTranslatePrompt("start.confirm"), cancel: useTranslatePrompt("start.cancel") },
+          title: translatePrompt("start.title"),
+          children: <Text size="sm">{translatePrompt("start.message")}</Text>,
+          labels: { confirm: translatePrompt("start.confirm"), cancel: translatePrompt("start.cancel") },
           onConfirm: async () => StartTradingMutation.mutate(),
         });
       else StartTradingMutation.mutate();
@@ -58,11 +58,11 @@ export function LiveScraperControl() {
       <Stack gap={5} justify="center">
         <Group justify="center">
           <Button loading={StartTradingMutation.isPending} onClick={() => ToggleLiveTrading(!is_running)}>
-            {useTranslateButtons(is_running ? "stop" : "start")}
+            {translateButtons(is_running ? "stop" : "start")}
           </Button>
         </Group>
         {is_running && showMessage && (
-          <TextTranslate i18nKey={useTranslateLiveScraper(message?.i18nKey || "", undefined, true)} values={message?.values || {}} />
+          <TextTranslate i18nKey={translateLiveScraper(message?.i18nKey || "", undefined, true)} values={message?.values || {}} />
         )}
       </Stack>
     </Center>

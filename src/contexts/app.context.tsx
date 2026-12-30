@@ -5,7 +5,7 @@ import { TermsAndConditions } from "@components/Modals/TermsAndConditions";
 import { UpdateAvailableModal } from "@components/Modals/UpdateAvailable";
 import { TextTranslate } from "@components/Shared/TextTranslate";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
-import { useTranslateCommon, useTranslateComponent, useTranslateContexts } from "@hooks/useTranslate.hook";
+import { translateCommon, translateComponent, translateContexts } from "@hooks/translate.hook";
 import { useLocalStorage } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
@@ -75,11 +75,13 @@ export const useAppError = () => {
 };
 
 export function AppContextProvider({ children }: AppContextProviderProps) {
-  const [error, setError] = useState<AppError | undefined>(undefined);
-
   if (window.location.href.includes("clean"))
-    return <AppContext.Provider value={{ settings: undefined, alerts: [], app_info: undefined, app_error: error }}>{children}</AppContext.Provider>;
+    return <AppContext.Provider value={{ settings: undefined, alerts: [], app_info: undefined, app_error: undefined }}>{children}</AppContext.Provider>;
+  return <AppContextProviderInner>{children}</AppContextProviderInner>;
+}
 
+function AppContextProviderInner({ children }: AppContextProviderProps) {
+  const [error, setError] = useState<AppError | undefined>(undefined);
   const { data: settings, refetch: refetchSettings } = api.app.get_settings();
   const { data: app_info, refetch: refetchAppInfo } = api.app.get_app_info();
   const [startingUp, setStartingUp] = useState<{ i18n_key: string; values: {} }>({ i18n_key: "starting_up", values: {} });
@@ -98,7 +100,7 @@ export function AppContextProvider({ children }: AppContextProviderProps) {
     const key = `notifications.${i18n_key}.${type}`;
 
     notifications.show({
-      title: useTranslateCommon(`${key}.title`, values),
+      title: translateCommon(`${key}.title`, values),
       color,
       autoClose: settings.autoClose ?? 3000,
       message: <TextTranslate i18nKey={`common.${key}.message`} values={values} />,
@@ -109,13 +111,13 @@ export function AppContextProvider({ children }: AppContextProviderProps) {
     const update = await check({ headers: { IsPreRelease: info?.is_pre_release ? "true" : "false" } });
     if (notifyIfNone && !update)
       notifications.show({
-        title: useTranslateCommon("notifications.no_updates_available.title"),
+        title: translateCommon("notifications.no_updates_available.title"),
         color: "violet.7",
-        message: useTranslateCommon("notifications.no_updates_available.message"),
+        message: translateCommon("notifications.no_updates_available.message"),
       });
     if (!update) return;
     modals.open({
-      title: useTranslateComponent("modals.update_available.title", { version: update.version }),
+      title: translateComponent("modals.update_available.title", { version: update.version }),
       withCloseButton: canClose,
       closeOnClickOutside: false,
       closeOnEscape: false,
@@ -134,7 +136,7 @@ export function AppContextProvider({ children }: AppContextProviderProps) {
 
     if (id == info?.tos_uuid) return;
     const modalId = modals.open({
-      title: useTranslateComponent("modals.tos.title", { version: id }),
+      title: translateComponent("modals.tos.title", { version: id }),
       withCloseButton: false,
       closeOnClickOutside: false,
       closeOnEscape: false,
@@ -230,7 +232,7 @@ export function AppContextProvider({ children }: AppContextProviderProps) {
 
   return (
     <AppContext.Provider value={contextValue}>
-      <SplashScreen opened={loading} text={useTranslateContexts(`app.${startingUp.i18n_key}`, startingUp.values)} />
+      <SplashScreen opened={loading} text={translateContexts(`app.${startingUp.i18n_key}`, startingUp.values)} />
       {!loading && (
         <AuthContextProvider>
           <LiveScraperContextProvider>

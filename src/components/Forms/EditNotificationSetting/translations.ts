@@ -1,10 +1,10 @@
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 
 type TranslateFn = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => string;
 
 const createTranslator = (prefix: string): TranslateFn => {
   return (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`${prefix}.${key}`, { ...context }, i18Key);
+    translateForms(`${prefix}.${key}`, { ...context }, i18Key);
 };
 
 export const createEditNotificationSettingTranslations = () => {

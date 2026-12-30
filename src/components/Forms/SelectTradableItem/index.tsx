@@ -2,7 +2,7 @@ import { TauriTypes } from "$types";
 import api from "@api/index";
 import { SelectSubType } from "@components/Forms/SelectSubType";
 import { TokenSearchSelect } from "@components/Forms/TokenSearchSelect";
-import { useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateForms } from "@hooks/translate.hook";
 import { Group } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -26,10 +26,10 @@ export function SelectTradableItem({ hideSubType, value, onChange, description }
   const [selectedItem, setSelectedItem] = useState<SelectCacheTradableItem | null>(null);
 
   // Translate general
-  const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`select_tradable_item.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslate(`fields.${key}`, { ...context }, i18Key);
+  const translate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`select_tradable_item.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translate(`fields.${key}`, { ...context }, i18Key);
 
   // Fetch data from rust side
   const { data } = useQuery({
@@ -76,13 +76,13 @@ export function SelectTradableItem({ hideSubType, value, onChange, description }
         selectFirstOptionOnChange
         required
         searchable
-        label={useTranslateFormFields("item.label")}
-        placeholder={useTranslateFormFields("item.placeholder")}
+        label={translateFormFields("item.label")}
+        placeholder={translateFormFields("item.placeholder")}
         description={description}
         data={items}
         limit={10}
         searchKeys={["label"]}
-        nothingFoundMessage={useTranslate("messages.nothing_found")}
+        nothingFoundMessage={translate("messages.nothing_found")}
         maxDropdownHeight={400}
         value={value}
         onItemSelect={(item) => {

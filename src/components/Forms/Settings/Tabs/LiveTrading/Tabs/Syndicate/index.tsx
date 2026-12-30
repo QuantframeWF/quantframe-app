@@ -6,7 +6,7 @@ import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { ButtonIntervals } from "@components/Shared/ButtonIntervals";
 import { TooltipIcon } from "@components/Shared/TooltipIcon";
 import { faCheck, faEdit, faFileImport, faPlus, faTrashCan, faXmark } from "@fortawesome/free-solid-svg-icons";
-import { useTranslateCommon, useTranslateForms } from "@hooks/useTranslate.hook";
+import { translateCommon, translateForms } from "@hooks/translate.hook";
 import { Box, Button, Group, Modal, NumberInput, Stack, Text } from "@mantine/core";
 import { useForm, UseFormReturnType } from "@mantine/form";
 import { useDisclosure } from "@mantine/hooks";
@@ -33,14 +33,14 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
   const createForm = useForm({ initialValues: { edit: false, unique_name: "", standing: 0 } });
 
   // Translate general
-  const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForms(`settings.tabs.live_scraper.syndicate.wts.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateDatatableColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`datatable.columns.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
+  const translateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForms(`settings.tabs.live_scraper.syndicate.wts.${key}`, { ...context }, i18Key);
+  const translateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`fields.${key}`, { ...context }, i18Key);
+  const translateDatatableColumns = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`datatable.columns.${key}`, { ...context }, i18Key);
+  const translateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
+    translateForm(`buttons.${key}`, { ...context }, i18Key);
 
   // Fetch data from rust side
   const { data } = useQuery({
@@ -68,10 +68,10 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
   };
 
   const handleImport = async () => {
-    let items = await api.wf_inventory.getSyndicatesPagination({ page: 1, limit: -1, properties: { can_select: true } });
-    let syndicates = [...(form.values.live_scraper.syndicate.wts.syndicates || [])];
-    for (let item of items.results || []) {
-      let index = syndicates.findIndex((s) => s.unique_name === item.unique_name);
+    const items = await api.wf_inventory.getSyndicatesPagination({ page: 1, limit: -1, properties: { can_select: true } });
+    const syndicates = [...(form.values.live_scraper.syndicate.wts.syndicates || [])];
+    for (const item of items.results || []) {
+      const index = syndicates.findIndex((s) => s.unique_name === item.unique_name);
       const syndicateInfo = data?.find((s) => s.uniqueName === item.unique_name);
       if (index !== -1) syndicates[index] = { ...syndicates[index], standing: item.quantity || 0 };
       else
@@ -86,13 +86,13 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
   };
 
   const handleDelete = (unique_name: string) => {
-    let syndicates = form.values.live_scraper.syndicate.wts.syndicates?.filter((item) => item.unique_name !== unique_name) ?? [];
+    const syndicates = form.values.live_scraper.syndicate.wts.syndicates?.filter((item) => item.unique_name !== unique_name) ?? [];
     form.setFieldValue("live_scraper.syndicate.wts.syndicates", syndicates);
   };
   const handleAdd = (unique_name: string, standing: number) => {
     if (!unique_name || unique_name.trim() === "" || standing < 0) return;
-    let syndicates = [...(form.values.live_scraper.syndicate.wts.syndicates || [])];
-    let index = syndicates.findIndex((s) => s.unique_name === unique_name);
+    const syndicates = [...(form.values.live_scraper.syndicate.wts.syndicates || [])];
+    const index = syndicates.findIndex((s) => s.unique_name === unique_name);
     const syndicateInfo = data?.find((s) => s.uniqueName === unique_name);
     if (index !== -1) syndicates[index] = { ...syndicates[index], standing: standing };
     else syndicates.push({ name: syndicateInfo?.name || unique_name, standing: standing, unique_name: unique_name, ignore_standing: false });
@@ -100,12 +100,12 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
   };
   return (
     <Box h="100%" p="md">
-      <Modal zIndex={299} opened={createModalOpened} onClose={closeCreateModal} centered title={useTranslateForm("add_syndicate_prompt.title")}>
+      <Modal zIndex={299} opened={createModalOpened} onClose={closeCreateModal} centered title={translateForm("add_syndicate_prompt.title")}>
         <Group grow gap={"md"}>
           <TokenSearchSelect
             disabled={createForm.values.edit}
-            label={useTranslateForm("add_syndicate_prompt.syndicate_label")}
-            placeholder={useTranslateForm("add_syndicate_prompt.syndicate_placeholder")}
+            label={translateForm("add_syndicate_prompt.syndicate_label")}
+            placeholder={translateForm("add_syndicate_prompt.syndicate_placeholder")}
             searchable
             clearable
             autoSelectOnBlur
@@ -117,8 +117,8 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
             data={data?.filter((item) => item.canSelect)?.map((item) => ({ value: item.uniqueName, label: item.name })) || []}
           />
           <NumberInput
-            label={useTranslateForm("add_syndicate_prompt.standing_label")}
-            placeholder={useTranslateForm("add_syndicate_prompt.standing_placeholder")}
+            label={translateForm("add_syndicate_prompt.standing_label")}
+            placeholder={translateForm("add_syndicate_prompt.standing_placeholder")}
             radius="md"
             w={"50%"}
             min={0}
@@ -127,7 +127,7 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
             rightSectionWidth={35}
             rightSection={
               <ActionWithTooltip
-                tooltip={useTranslateForm("add_syndicate_prompt.add_syndicate_label")}
+                tooltip={translateForm("add_syndicate_prompt.add_syndicate_label")}
                 color={"green.7"}
                 icon={faPlus}
                 actionProps={{ size: "sm" }}
@@ -145,31 +145,31 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
         <Stack>
           <Group gap={"md"}>
             <NumberInput
-              label={useTranslateFormFields("volume_threshold.label")}
+              label={translateFormFields("volume_threshold.label")}
               min={-1}
-              placeholder={useTranslateFormFields("volume_threshold.placeholder")}
+              placeholder={translateFormFields("volume_threshold.placeholder")}
               rightSection={
-                <TooltipIcon label={useTranslateFormFields("volume_threshold.tooltip")} link={useTranslateFormFields("volume_threshold.link")} />
+                <TooltipIcon label={translateFormFields("volume_threshold.tooltip")} link={translateFormFields("volume_threshold.link")} />
               }
               radius="md"
               {...form.getInputProps(getFieldPath("volume_threshold"))}
             />
             <NumberInput
-              label={useTranslateFormFields("max_price_drop.label")}
+              label={translateFormFields("max_price_drop.label")}
               min={-1}
-              placeholder={useTranslateFormFields("max_price_drop.placeholder")}
+              placeholder={translateFormFields("max_price_drop.placeholder")}
               rightSection={
-                <TooltipIcon label={useTranslateFormFields("max_price_drop.tooltip")} link={useTranslateFormFields("max_price_drop.link")} />
+                <TooltipIcon label={translateFormFields("max_price_drop.tooltip")} link={translateFormFields("max_price_drop.link")} />
               }
               radius="md"
               {...form.getInputProps(getFieldPath("max_price_drop"))}
             />
             <NumberInput
-              label={useTranslateFormFields("min_listings_below.label")}
+              label={translateFormFields("min_listings_below.label")}
               min={-1}
-              placeholder={useTranslateFormFields("min_listings_below.placeholder")}
+              placeholder={translateFormFields("min_listings_below.placeholder")}
               rightSection={
-                <TooltipIcon label={useTranslateFormFields("min_listings_below.tooltip")} link={useTranslateFormFields("min_listings_below.link")} />
+                <TooltipIcon label={translateFormFields("min_listings_below.tooltip")} link={translateFormFields("min_listings_below.link")} />
               }
               radius="md"
               {...form.getInputProps(getFieldPath("min_listings_below"))}
@@ -182,7 +182,7 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
               setViewMode(ViewMode.Syndicates);
             }}
           >
-            {useTranslateForm("buttons.edit_syndicates_label", { count: form.values.live_scraper.syndicate.wts.syndicates?.length || 0 })}
+            {translateForm("buttons.edit_syndicates_label", { count: form.values.live_scraper.syndicate.wts.syndicates?.length || 0 })}
           </Button>
         </Stack>
       )}
@@ -197,7 +197,7 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
             searchRightSection={
               <Group gap={5}>
                 <ActionWithTooltip
-                  tooltip={useTranslateButtons("clear_tooltip")}
+                  tooltip={translateButtons("clear_tooltip")}
                   color={"red.7"}
                   icon={faTrashCan}
                   actionProps={{ size: "sm" }}
@@ -205,7 +205,7 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
                   onClick={() => form.setFieldValue("live_scraper.syndicate.wts.syndicates", [])}
                 />
                 <ActionWithTooltip
-                  tooltip={useTranslateButtons("import_tooltip")}
+                  tooltip={translateButtons("import_tooltip")}
                   icon={faFileImport}
                   actionProps={{ size: "sm", disabled: form.values.wf_inventory.source === "None" }}
                   iconProps={{ size: "xs" }}
@@ -221,12 +221,12 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
             columns={[
               {
                 accessor: "name",
-                title: useTranslateDatatableColumns("name"),
+                title: translateDatatableColumns("name"),
               },
               {
                 accessor: "standing",
                 width: 375,
-                title: useTranslateDatatableColumns("standing"),
+                title: translateDatatableColumns("standing"),
                 render: (item) => (
                   <Group gap={"sm"} justify="space-between">
                     <Text>{item.standing || "N/A"}</Text>
@@ -241,7 +241,7 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
                         }}
                       />
                       <ActionWithTooltip
-                        tooltip={useTranslateButtons("edit_standing_label")}
+                        tooltip={translateButtons("edit_standing_label")}
                         icon={faEdit}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -260,22 +260,22 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
               },
               {
                 accessor: "actions",
-                title: useTranslateCommon("datatable_columns.actions.title"),
+                title: translateCommon("datatable_columns.actions.title"),
                 width: 75,
                 render: (item) => (
                   <Group gap={5}>
                     <ActionWithTooltip
                       tooltip={
                         item.ignore_standing
-                          ? useTranslateDatatableColumns("actions.buttons.ignore_standing_tooltip_enabled")
-                          : useTranslateDatatableColumns("actions.buttons.ignore_standing_tooltip_disabled")
+                          ? translateDatatableColumns("actions.buttons.ignore_standing_tooltip_enabled")
+                          : translateDatatableColumns("actions.buttons.ignore_standing_tooltip_disabled")
                       }
                       icon={item.ignore_standing ? faCheck : faXmark}
                       color={item.ignore_standing ? "green.7" : "red.7"}
                       actionProps={{ size: "sm" }}
                       iconProps={{ size: "xs" }}
                       onClick={() => {
-                        let syndicates =
+                        const syndicates =
                           form.values.live_scraper.syndicate.wts.syndicates?.map((s) => {
                             if (s.unique_name === item.unique_name) return { ...s, ignore_standing: !s.ignore_standing };
                             return s;
@@ -284,7 +284,7 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
                       }}
                     />
                     <ActionWithTooltip
-                      tooltip={useTranslateCommon("datatable_columns.actions.buttons.delete_tooltip")}
+                      tooltip={translateCommon("datatable_columns.actions.buttons.delete_tooltip")}
                       color={"red.7"}
                       icon={faTrashCan}
                       actionProps={{ size: "sm" }}
@@ -306,7 +306,7 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
               setViewMode(ViewMode.General);
             }}
           >
-            {useTranslateButtons("go_back_label")}
+            {translateButtons("go_back_label")}
           </Button>
         </Stack>
       )}
