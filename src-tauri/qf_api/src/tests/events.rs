@@ -91,10 +91,7 @@ async fn serve(listener: TcpListener, state: Shared) {
 fn script(state: &Shared, responses: &[(u16, &str)]) {
     let mut s = state.lock().unwrap();
     s.received.clear();
-    s.responses = responses
-        .iter()
-        .map(|(c, b)| (*c, b.to_string()))
-        .collect();
+    s.responses = responses.iter().map(|(c, b)| (*c, b.to_string())).collect();
 }
 
 fn received(state: &Shared) -> Vec<usize> {
@@ -103,9 +100,10 @@ fn received(state: &Shared) -> Vec<usize> {
 
 fn queue_events(client: &Client, n: usize) {
     for _ in 0..n {
-        client
-            .events()
-            .track_event(CreateEventDto::new(ApplicationEvent::AppStart, Default::default()));
+        client.events().track_event(CreateEventDto::new(
+            ApplicationEvent::AppStart,
+            Default::default(),
+        ));
     }
 }
 
@@ -124,22 +122,29 @@ async fn flush_drops_rejected_batches_and_requeues_transient_failures() {
         tokio::spawn(serve(v6, state.clone()));
     }
 
-    let client = Client::new(
-        "", "test", "windows", "test", true, "Quantframe", "0.0.0", "pc", "tester", "id",
-        false,
-    );
+    let client = Client::new("", "test", "windows", true, "0.0.0", false);
     let events = client.events();
 
     // 1. A 400 on the first batch drops it and the second batch is still sent.
     queue_events(&client, 60);
     script(&state, &[(400, NEST_400), (201, CREATED)]);
-    events.flush_now().await.expect("flush should succeed after dropping");
-    assert_eq!(received(&state), vec![50, 10], "both batches attempted once");
+    events
+        .flush_now()
+        .await
+        .expect("flush should succeed after dropping");
+    assert_eq!(
+        received(&state),
+        vec![50, 10],
+        "both batches attempted once"
+    );
 
     // Nothing left in the queue: a further flush sends nothing.
     script(&state, &[]);
     events.flush_now().await.unwrap();
-    assert!(received(&state).is_empty(), "rejected batch must not be retried");
+    assert!(
+        received(&state).is_empty(),
+        "rejected batch must not be retried"
+    );
 
     // 2. A 400 with an unparsable body (ParsingError) is also dropped.
     queue_events(&client, 2);

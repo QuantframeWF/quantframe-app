@@ -8,19 +8,7 @@ async fn print_token() {
     assert!(!user.is_empty());
     assert!(!pass.is_empty());
 
-    let mut client = Client::new(
-        "N/A",
-        "default",
-        "v1",
-        "https://example.com",
-        true,
-        "https://example.com",
-        "https://example.com",
-        "https://example.com",
-        "https://example.com",
-        "https://example.com",
-        false,
-    );
+    let mut client = Client::new("N/A", "default", "v1", true, "0.0.0", false);
     match client.authentication().signin(&user, &pass).await {
         Ok(_) => {
             // client.print_info();
@@ -39,19 +27,7 @@ async fn print_token() {
 
 #[tokio::test]
 async fn test_cache_extract() {
-    let client = Client::new(
-        "N/A",
-        "default",
-        "v1",
-        "https://example.com",
-        true,
-        "https://example.com",
-        "https://example.com",
-        "https://example.com",
-        "https://example.com",
-        "https://example.com",
-        false,
-    );
+    let client = Client::new("N/A", "default", "v1", true, "0.0.0", false);
     match client.cache().download_cache("cache").await {
         Ok(zip_data) => {
             println!("Successfully downloaded cache ({} bytes)", zip_data.len());
