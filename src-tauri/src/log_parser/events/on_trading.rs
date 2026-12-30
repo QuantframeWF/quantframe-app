@@ -1,7 +1,4 @@
-use std::{
-    collections::HashMap,
-    sync::Mutex,
-};
+use std::{collections::HashMap, sync::Mutex};
 
 use crate::{
     app::Settings,
@@ -247,13 +244,14 @@ impl OnTradeEvent {
     ) {
         let trade = self.current_trade.clone();
         let logger = self.logger.clone();
+        let logs = self.logs.clone();
 
         tauri::async_runtime::spawn(async move {
             let mut events = HashMap::new();
             logger.add_log("Trade processor started");
 
             let items = trade.get_valid_items(&trade_type, vec![]);
-            events.insert("items", items.len().to_string());
+            events.insert("total_items", items.len().to_string());
             events.insert("trade_type", trade_type.to_string());
             events.insert("platinum", trade.platinum.to_string());
             let mut operations = OperationSet::new();
@@ -271,8 +269,11 @@ impl OnTradeEvent {
 
             let Some(item) = items.first().cloned() else {
                 events.insert("missing_items", "true".to_string());
+                events.insert("items", json!(items).to_string());
+                events.insert("logs", json!(logs).to_string());
                 events.insert("success", "false".to_string());
                 handle_missing_items(&trade, &logger);
+                events.insert("operations", operations.operations.join(", "));
                 track_event!(EventType::TradeAccepted, events);
                 return;
             };
@@ -296,7 +297,7 @@ impl OnTradeEvent {
                 "Trade completed with operations: {}",
                 operations.operations.join(", ")
             ));
-
+            events.insert("operations", operations.operations.join(", "));
             events.insert("success", "true".to_string());
             track_event!(EventType::TradeAccepted, events);
 
@@ -915,7 +916,7 @@ impl LineHandler for OnTradeEvent {
                 track_event!(
                     result.event_name(),
                     [
-                        ("success", "false".to_string()),
+                        ("success", "true".to_string()),
                         ("trade_result", result.metric_name().to_string()),
                         ("message_line_count", self.logs.len().to_string()),
                     ]
