@@ -77,7 +77,7 @@ impl ItemPriceModule {
         match read_json_file_optional::<Vec<ItemPriceInfo>>(&self.path) {
             Ok(items) => {
                 let mut items_lock = self.items.lock().unwrap();
-                if items.len() <= 0 {
+                if items.is_empty() {
                     warning(
                         "Cache:ItemPrice:Load",
                         "Item price cache is empty.",

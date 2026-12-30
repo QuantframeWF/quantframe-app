@@ -1,6 +1,7 @@
 use crate::{Client, errors::ApiError};
 
 #[tokio::test]
+#[ignore = "manual test: requires Warframe Market test credentials"]
 async fn print_token() {
     let user = "";
     let pass = "";
@@ -26,6 +27,7 @@ async fn print_token() {
 }
 
 #[tokio::test]
+#[ignore = "manual test: requires local Quantframe API server on localhost:6969"]
 async fn test_cache_extract() {
     let client = Client::new("N/A", "default", "v1", true, "0.0.0", false);
     match client.cache().download_cache("cache").await {

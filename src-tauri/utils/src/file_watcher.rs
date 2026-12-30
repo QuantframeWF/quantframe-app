@@ -155,8 +155,7 @@ impl FileWatcher {
                 };
                 let mut pos = self.last_pos.lock().unwrap();
 
-                if (*pos > current_file_size || current_file_size < *pos) && current_file_size != 0
-                {
+                if *pos > current_file_size && current_file_size != 0 {
                     let mut prev_line = self.prev_line.lock().unwrap();
                     let mut cache = self.cache.lock().unwrap();
                     *pos = 0;

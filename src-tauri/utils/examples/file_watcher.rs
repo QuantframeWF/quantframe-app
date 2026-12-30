@@ -4,7 +4,7 @@ use std::time::Duration;
 use utils::*;
 
 pub struct OnTradeEvent {
-    watcher: FileWatcher,
+    _watcher: FileWatcher,
 }
 
 impl LineHandler for OnTradeEvent {
@@ -20,7 +20,7 @@ pub struct OnConversationEvent {
 
 impl LineHandler for OnConversationEvent {
     fn process_line(&mut self, _entry: &LineEntry) -> Result<(bool, DetectionStatus), Error> {
-        let com = _entry.line.contains("ConversationEvent");
+        let _com = _entry.line.contains("ConversationEvent");
         println!("{}", self.watcher.get_all_cached_lines().len());
         Ok((true, DetectionStatus::None)) // no match → process normally
     }
@@ -41,7 +41,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let watcher = FileWatcher::new(paths[index]);
     // Add multiple dynamic handlers
     watcher.add_handler(Box::new(OnTradeEvent {
-        watcher: watcher.clone(),
+        _watcher: watcher.clone(),
     }));
     watcher.add_handler(Box::new(OnConversationEvent {
         watcher: watcher.clone(),

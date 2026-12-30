@@ -3,6 +3,9 @@ name = "utils"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+doctest = false
+
 [dependencies]
 chrono = "0.4"
 regex = "1.0"
